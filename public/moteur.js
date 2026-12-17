@@ -14,7 +14,7 @@ function analyse(raw){
 }
 
 const DATE_VERIF="15 décembre 2026";
-const LIEN_ERREUR="https://github.com/frelardinois-byte/se-nourrir-informe/issues/new";
+const LIEN_ERREUR="https://github.com/frelardinois-byte/Ethiket/issues/new";
 const MOIS_FR={janvier:0,fevrier:1,mars:2,avril:3,mai:4,juin:5,juillet:6,aout:7,septembre:8,octobre:9,novembre:10,decembre:11};
 function parseDateVerif(v){
   const s=String(v||"").trim();
