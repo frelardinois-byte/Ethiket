@@ -1,0 +1,56 @@
+/* Ethiket — tests de non-régression pour le moteur d'analyse et les quantités. */
+import fs from "fs";
+import vm from "vm";
+
+const src = fs.readFileSync("public/data.js", "utf8") + "\n"
+  + fs.readFileSync("public/enjeux.js", "utf8") + "\n"
+  + fs.readFileSync("public/moteur.js", "utf8") + "\n"
+  + fs.readFileSync("public/app.js", "utf8").match(/function qteGrammes\(q\)\{[\s\S]*?\n\}/)[0]
+  + "\n;({analyse, qteGrammes, pied_fiche, dateAncienne})";
+
+const g = vm.runInNewContext(src, {});
+let ko = 0;
+
+function check(label, cond, detail) {
+  if (!cond) ko++;
+  console.log((cond ? "  ok   " : "  ECHEC") + " " + label.padEnd(42) + (cond ? "" : " -> " + detail));
+}
+
+// 1. Faux positifs évités
+const rGuarana = g.analyse("Eau gazéifiée, extrait de guarana, sucre");
+check("guarana != gomme de guar", rGuarana.add.length === 0, rGuarana.add.map(x => x.nom).join(", "));
+
+const rVitE = g.analyse("Huile de tournesol, vitamine E 300 mg");
+check("vitamine E 300 mg != E300", rVitE.add.length === 0, rVitE.add.map(x => x.nom).join(", "));
+
+const rCmc = g.analyse("Lait, carboxyméthylcellulose");
+check("CMC n'active que E466 (pas E460)", rCmc.add.length === 1 && rCmc.add[0].k[0] === "e466", rCmc.add.map(x => x.nom).join(", "));
+
+// 2. Détections valides
+const rSoda = g.analyse("Eau gazéifiée, colorant : caramel au sulfite d'ammonium (E150d), acidifiant : acide phosphorique (E338), édulcorants : aspartame (E951), acésulfame-K (E950), arômes naturels.");
+check("soda: 4 additifs + 1 marqueur + 1 mélange", rSoda.add.length === 4 && rSoda.mar.length === 1 && rSoda.mel.length === 1,
+  `add=${rSoda.add.length}, mar=${rSoda.mar.length}, mel=${rSoda.mel.length}`);
+
+const rSulf = g.analyse("Vin blanc, conservateur : sulfite de sodium");
+check("sulfite réel détecté (E220)", rSulf.add.some(x => x.k[0] === "e220"), rSulf.add.map(x => x.nom).join(", "));
+
+const rGuar = g.analyse("Crème, épaississant : gomme de guar, arômes");
+check("gomme de guar bien détectée", rGuar.add.some(x => x.k[0] === "e412") && rGuar.mar.length === 1,
+  rGuar.add.map(x => x.nom).join(", "));
+
+// 3. Quantités et lots multiples
+check("500 g -> 500", g.qteGrammes("500 g") === 500, g.qteGrammes("500 g"));
+check("1,5 l -> 1500", g.qteGrammes("1,5 l") === 1500, g.qteGrammes("1,5 l"));
+check("6 x 33 cl -> 1980", g.qteGrammes("6 x 33 cl") === 1980, g.qteGrammes("6 x 33 cl"));
+check("4x125g -> 500", g.qteGrammes("4x125g") === 500, g.qteGrammes("4x125g"));
+check("2 × 500 ml -> 1000", g.qteGrammes("2 × 500 ml") === 1000, g.qteGrammes("2 × 500 ml"));
+
+// 4. Dates de vérification par fiche et alerte d'expiration (> 1 an)
+check("dateAncienne détecte >1 an (DD.MM.YYYY)", g.dateAncienne("15.12.2024") === true, g.dateAncienne("15.12.2024"));
+check("dateAncienne détecte >1 an (FR)", g.dateAncienne("15 décembre 2024") === true, g.dateAncienne("15 décembre 2024"));
+check("dateAncienne récente -> false", g.dateAncienne("17.12.2026") === false, g.dateAncienne("17.12.2026"));
+check("pied_fiche reprend la date de la fiche", g.pied_fiche({ v: "17.12.2026" }).includes("17.12.2026"), g.pied_fiche({ v: "17.12.2026" }));
+check("pied_fiche signale fiche expirée", g.pied_fiche({ v: "01.01.2024" }).includes("vérification ancienne"), g.pied_fiche({ v: "01.01.2024" }));
+
+console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
+if (ko) process.exit(1);

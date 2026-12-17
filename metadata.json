@@ -1,0 +1,6 @@
+{
+  "name": "Ethiket",
+  "description": "Analyse d'étiquettes alimentaires : repères nutritionnels, additifs, marqueurs d'ultra-transformation, niveau de preuve, labels et dossiers d'entreprises.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
