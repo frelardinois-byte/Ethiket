@@ -167,6 +167,19 @@ input:focus,textarea:focus{outline:2px solid var(--orng);outline-offset:-1px}
 .gr0{color:var(--ink2)}
 .src2{font-size:13.5px;color:var(--ink3);margin:0 0 12px}
 .disc{font-size:14.5px;line-height:1.55;background:var(--accb);border:1px solid var(--orng);border-radius:6px;padding:11px 13px;margin:0 0 12px;color:var(--ink)}
+.upf{margin:13px 0 0;padding:13px 15px;border-radius:6px;border:1px solid var(--line);border-left:5px solid var(--briq);background:var(--melb);color:var(--ink)}
+.upf.upf-warn{border-color:var(--orng);border-left:5px solid var(--briq);background:var(--melb)}
+.upf.upf-ok{border-color:var(--line);border-left:5px solid var(--oliv);background:var(--accb)}
+.upf.upf-inc{border-color:var(--line);border-left:5px solid var(--sabl);background:var(--accb)}
+.upf-t{font-family:"Poppins",system-ui,sans-serif;font-size:16px;font-weight:600;margin:0 0 5px;line-height:1.35;display:flex;align-items:center;gap:9px;color:var(--ink)}
+.upf p{font-size:14.5px;line-height:1.55;margin:0 0 6px;color:var(--ink2)}
+.upf p:last-child{margin-bottom:0}
+.upf .upf-m{font-size:14px;color:var(--ink);font-weight:500}
+.upf-jump{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:7px 13px;border:1px solid var(--bord);border-radius:6px;background:var(--card);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+@media(hover:hover){.upf-jump:hover{background:var(--bord);color:var(--cream)}}
+.upf-jump:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
+.altupf{display:inline-block;font-size:12.5px;font-weight:600;color:var(--n1d)}
+.altupf.ok{color:var(--n3d)}
 .allerg{font-size:14px;line-height:1.55;background:var(--accb);border:1px solid var(--line);border-radius:6px;padding:11px 13px;margin:13px 0 0;color:var(--ink)}
 .allerg b{display:block;margin-bottom:3px;font-size:14.5px}
 .allerg .alwarn{display:block;margin-top:5px;font-size:13px;color:var(--ink3)}
@@ -235,7 +248,7 @@ details.plus .dc p{margin:0 0 10px}
 details.plus .dc p:last-child{margin-bottom:0}
 
 .accr{font-size:17.5px;line-height:1.45;font-weight:500;margin:4px 0 14px;color:var(--ink);padding:10px 13px;background:var(--accb);border-radius:6px}
-body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[data-mode="rapide"] #res .b-eco,body[data-mode="rapide"] #res .b-fia,body[data-mode="rapide"] #res details.plus{display:none}
+body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[data-mode="rapide"] #res .b-eco,body[data-mode="rapide"] #res details.plus{display:none}
 .b-pan2{padding:20px 20px 16px}
 .prixrow{display:flex;align-items:center;gap:10px;padding-bottom:4px}
 .prixrow label{font-size:15px;color:var(--ink2);white-space:nowrap}
@@ -412,7 +425,7 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 <label class="segl"><input type="radio" name="mode" value="rapide" checked><span>Vue rapide</span></label>
 <label class="segl"><input type="radio" name="mode" value="complet"><span>Tout afficher</span></label>
 </div>
-<p class="segh" id="segh">L'essentiel seulement : repères nutritionnels, additifs et alternatives.</p>
+<p class="segh" id="segh">L'essentiel seulement : alerte ultra-transformation, repères nutritionnels, additifs et alternatives.</p>
 <label class="enqs"><input type="checkbox" id="enqchk"><span class="enqsw" aria-hidden="true"></span><span class="enqst">Deviner avant de voir <span class="enqsh" id="enqh">Désactivé : la fiche du produit s'affiche tout de suite.</span></span></label>
 </div>
 </div>
