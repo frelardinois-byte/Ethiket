@@ -91,7 +91,19 @@ const ENJEUX={
 
 "e1404":{enj:["DJA jugée inutile"],txt:"L'EFSA a évalué douze amidons modifiés (E 1404 à E 1452) et conclu qu'il n'y a pas de préoccupation de sécurité aux usages et doses déclarés pour la population générale, ni besoin de dose journalière admissible chiffrée : ces amidons sont hydrolysés dans l'intestin et fermentés par le microbiote comme l'amidon ordinaire (EFSA, 5 octobre 2017, EFSA Journal 2017;15(10):e04911). C'est une conclusion positive, et non une absence de conclusion."},
 
-"e296":{het:true,enj:["Rein","Dose dépassée"],txt:"L'acide phosphorique E338 relève de la dose journalière admissible de groupe des phosphates, 40 mg par kilo de poids corporel en phosphore, qui peut être dépassée chez les nourrissons, les tout-petits et les enfants dès une consommation moyenne et qui ne s'applique pas aux personnes atteintes d'insuffisance rénale modérée à sévère (EFSA, 12 juin 2019). Pour l'acide malique E296, l'extrait de romarin E392 et la cire de carnauba E903, aucune conclusion d'autorité n'est retenue dans la base de l'application."}
+"e296":{het:true,enj:["Rein","Dose dépassée"],txt:"L'acide phosphorique E338 relève de la dose journalière admissible de groupe des phosphates, 40 mg par kilo de poids corporel en phosphore, qui peut être dépassée chez les nourrissons, les tout-petits et les enfants dès une consommation moyenne et qui ne s'applique pas aux personnes atteintes d'insuffisance rénale modérée à sévère (EFSA, 12 juin 2019). Pour l'acide malique E296, l'extrait de romarin E392 et la cire de carnauba E903, aucune conclusion d'autorité n'est retenue dans la base de l'application."},
+
+"e322":{enj:["DJA jugée inutile"],txt:"L'EFSA a conclu qu'il n'y a pas de préoccupation de sécurité ni besoin de dose journalière admissible chiffrée pour les lécithines (E322) dans la population générale aux usages déclarés (EFSA, 7 avril 2017, EFSA Journal 2017;15(4):4742). Des avis distincts portent sur les préparations pour nourrissons. Lorsqu'elle vient du soja, la lécithine reste un allergène majeur à mentionner (règlement (UE) n° 1169/2011)."},
+
+"e420":{het:true,enj:["Intestin","Dose dépassée"],txt:"Tout aliment contenant plus de 10 % de polyols ajoutés doit obligatoirement porter la mention : « une consommation excessive peut avoir des effets laxatifs » (règlement (CE) n° 1333/2008, annexe III). Pour l'érythritol (E968), l'EFSA a fixé le 20 décembre 2023 une dose journalière admissible de 0,5 g par kilo de poids corporel par jour pour prévenir l'effet laxatif, dépassée chez les forts consommateurs, tout en indiquant qu'un lien causal avec les événements cardiovasculaires n'est pas établi à ce stade (EFSA, 20 décembre 2023)."},
+
+"e960":{enj:["Dose dépassée","Diabète et cœur"],txt:"L'EFSA a fixé une dose journalière admissible de 4 mg par kilo de poids corporel par jour exprimés en équivalents stéviol, pouvant être dépassée chez les tout-petits et les enfants fortement consommateurs (EFSA, 2010 et révisions sur les glycosides de stéviol). Par ailleurs, l'OMS recommande de ne pas utiliser d'édulcorants non sucrés pour contrôler son poids (OMS, 15 mai 2023)."},
+
+"e210":{enj:["Dose dépassée"],txt:"L'EFSA a établi une dose journalière admissible de groupe de 5 mg par kilo de poids corporel par jour pour l'acide benzoïque et les benzoates (E210 à E213), dépassée chez les tout-petits et les enfants fortement consommateurs de boissons aromatisées (EFSA, 31 mars 2016)."},
+
+"e500":{enj:["Non tranché"],txt:ENJ_RIEN+" Le bicarbonate de sodium (E500ii) est également utilisé en cuisine domestique."},
+
+"e551":{enj:["Non tranché"],txt:"L'EFSA n'a pas établi de toxicité aiguë aux usages autorisés, mais relève dans son avis de 2018 et sa réévaluation du 17 octobre 2024 une caractérisation insuffisante de la fraction nanométrique du dioxyde de silicium (E551) et l'impossibilité de conclure sur la sécurité pour les nourrissons de moins de 16 semaines (EFSA, 17 octobre 2024)."}
 };
 
 /* Second axe au niveau du code, pour les fiches qui regroupent des substances
@@ -130,7 +142,14 @@ const ENJ_CODE={
 "e338":["Rein","Dose dépassée"],
 "e296":["Non tranché"],
 "e392":["Non tranché"],
-"e903":["Non tranché"]};
+"e903":["Non tranché"],
+"e420":["Intestin"],
+"e421":["Intestin"],
+"e953":["Intestin"],
+"e965":["Intestin"],
+"e966":["Intestin"],
+"e967":["Intestin"],
+"e968":["Intestin","Dose dépassée"]};
 
 /* Pourquoi aucune note de gravité n'est affichée. */
 const ENJ_POURQUOI="Les deux lectures ne se combinent jamais. Le niveau de preuve dit à quel point une chose est établie ; l'enjeu dit ce qui est en cause. Les additionner produirait une note, et aucune autorité publique n'en publie : ni l'EFSA, ni la Commission européenne, ni l'ANSES ne classent les additifs du moins grave au plus grave. L'EFSA publie des avis additif par additif, avec une dose, une marge d'exposition ou une absence de conclusion, et le seul classement du règlement (UE) n° 257/2010 est un ordre de passage pour la réévaluation, pas une gravité. La FDA publie bien un score de priorisation, mais précise elle-même qu'il n'évalue pas si une substance présente un risque pour la santé publique. Toute note de gravité serait donc la nôtre, car la pondération entre un cancer possible et un inconfort digestif n'est publiée par personne. Nous préférons nommer qui dit quoi, et vous laisser graduer.";

@@ -188,7 +188,49 @@ fin:"Financement public.",cont:"Aucun mécanisme spécifique établi."},
 quoi:"Acidifiants, antioxydants et agents d'enrobage caractéristiques des boissons industrielles.",
 assoc:"L'acide phosphorique et l'extrait de romarin apparaissent dans les travaux de 2026 sur le diabète et l'hypertension. L'acide phosphorique et l'acide malique font partie du mélange des sodas.",
 pourquoi:"Signal à confirmer. Ces substances signalent avant tout un type de boisson.",
-fin:"Financement public.",cont:"L'acide phosphorique des colas fait l'objet d'un débat ancien et distinct sur la densité osseuse."}
+fin:"Financement public.",cont:"L'acide phosphorique des colas fait l'objet d'un débat ancien et distinct sur la densité osseuse."},
+
+{k:["e322","lecithine","lecithines","lecithine de soja","lecithine de tournesol"],nom:"Lécithines (E322)",fam:"Émulsifiant",niv:3,v:"18.12.2026",
+quoi:"L'émulsifiant le plus fréquent des chocolats, biscuits et pâtes à tartiner, extrait du soja, du tournesol ou du colza.",
+assoc:"Pas d'effet propre défavorable isolé dans les études de cohorte récentes sur l'ultra-transformation.",
+pourquoi:"Signal à confirmer : sa présence signale surtout un produit industriel formulé, bien plus qu'une toxicité propre démontrée.",
+fin:"Financement public.",
+cont:"La lécithine issue du soja reste un allergène majeur soumis à déclaration obligatoire lorsqu'elle en provient."},
+
+{k:["e420","e421","e953","e965","e966","e967","e968","sorbitol","mannitol","isomalt","maltitol","lactitol","xylitol","erythritol"],nom:"Polyols (E420, E965, E967, E968…)",fam:"Édulcorant de masse",niv:3,v:"18.12.2026",
+quoi:"Alcools de sucre (sorbitol, maltitol, xylitol, érythritol…) qui donnent du volume et un goût sucré avec moins de calories et sans mention « sucres ».",
+assoc:"Fermentation intestinale rapide provoquant ballonnements et diarrhées dès quelques dizaines de grammes (sauf l'érythritol mieux absorbé). Des travaux observationnels publiés depuis 2023 explorent un lien possible entre taux sanguins élevés d'érythritol et risque cardiovasculaire.",
+pourquoi:"Signal à confirmer sur le plan cardiovasculaire ; l'effet digestif à forte dose est en revanche connu de longue date.",
+fin:"Études académiques publiques.",
+cont:"La plupart des études sur l'érythritol mesurent des taux sanguins endogènes autant que la consommation alimentaire, ce qui rend la causalité difficile à établir."},
+
+{k:["e960","e960a","e960c","stevia","glycosides de steviol","extrait de stevia"],nom:"Glycosides de stéviol (E960)",fam:"Édulcorant",niv:3,v:"18.12.2026",
+quoi:"Édulcorants intenses extraits et purifiés chimiquement à partir de la plante Stevia rebaudiana, au pouvoir sucrant 200 à 300 fois supérieur au sucre.",
+assoc:"Peu d'études de cohorte isolant spécifiquement le E960 par rapport aux édulcorants de synthèse ; relevé parmi les édulcorants non sucrés dans l'avis général de l'OMS.",
+pourquoi:"Signal à confirmer. L'origine végétale de la plante ne signifie pas que l'extrait purifié soit un aliment brut.",
+fin:"Financement public.",
+cont:"Souvent présenté commercialement comme « naturel » alors que son procédé d'extraction et de purification relève de l'ultra-transformation."},
+
+{k:["e210","e211","e212","e213","acide benzoique","benzoate de sodium","benzoate de potassium","benzoate"],nom:"Benzoates (E210 à E213)",fam:"Conservateur",niv:2,v:"18.12.2026",
+quoi:"Conservateurs antibactériens et antifongiques très utilisés dans les boissons aromatisées, sauces et sirops acides.",
+assoc:"Associés dans le mélange étudié à Southampton (2007) avec six colorants azoïques à une légère hausse de l'hyperactivité chez l'enfant, sans pouvoir isoler le rôle propre du benzoate.",
+pourquoi:"Convergent : dépassement documenté de la dose admissible par l'EFSA chez les enfants forts consommateurs et présence dans le mélange testé.",
+fin:"Financements publics (FSA britannique, EFSA).",
+cont:"L'EFSA a jugé les données d'activité comportementale limitées et non imputables au seul benzoate."},
+
+{k:["e500","e500i","e500ii","e501","e503","e504","carbonate de sodium","bicarbonate de sodium","carbonates de sodium","carbonates d'ammonium"],nom:"Carbonates et poudres à lever (E500 à E504)",fam:"Poudre à lever",niv:3,v:"18.12.2026",
+quoi:"Sels minéraux (dont le bicarbonate de sodium E500ii) qui dégagent du gaz à la cuisson pour faire lever biscuits et pâtisseries.",
+assoc:"Aucune association défavorable identifiée dans les cohortes sur les additifs.",
+pourquoi:"Signal à confirmer : présence ici pour mémoire technique ; le bicarbonate de sodium est un ingrédient de cuisine courante.",
+fin:"Sans objet.",
+cont:"Ces sels ne sont pas des marqueurs d'ultra-transformation à eux seuls lorsqu'ils servent uniquement à faire lever une pâte."},
+
+{k:["e551","dioxyde de silicium","silice"],nom:"Dioxyde de silicium (E551)",fam:"Antiagglomérant",niv:3,v:"18.12.2026",
+quoi:"Poudre minérale très fine qui empêche les épices, soupes déshydratées, préparations en poudre et sels de faire des grumeaux.",
+assoc:"Des études expérimentales explorent la réactivité immunitaire et intestinale d'une fraction nanoparticulaire présente dans la silice amorphe de synthèse.",
+pourquoi:"Signal à confirmer : l'EFSA note la présence de particules nanométriques et des données encore incomplètes sur certains groupes sensibles.",
+fin:"Financements publics européens et agences sanitaires.",
+cont:"La silice naturelle présente dans les aliments complets n'a rien à voir avec la silice amorphe manufacturée contenant une fraction nanométrique."}
 ];
 
 const MARQUEURS=[
@@ -304,5 +346,11 @@ const ROLES={
 "huile hydrogenee":"Graisses durcies industriellement. Donnent croquant, fondu et longue conservation, et remplacent le beurre à moindre coût.",
 "viande separee mecaniquement":"Récupère la chair résiduelle restée sur les carcasses. Abaisse fortement le coût de la matière première dans les produits hachés et panés.",
 "fibre de ble":"Fibres isolées ajoutées après coup. Donnent du volume, retiennent l'eau, et permettent d'afficher une teneur en fibres sans que l'aliment soit complet.",
-"jus concentre":"Jus dont on a retiré l'eau. Sucrent autant qu'un sucre ajouté, mais apparaissent dans la liste des ingrédients sous un nom de fruit."
+"jus concentre":"Jus dont on a retiré l'eau. Sucrent autant qu'un sucre ajouté, mais apparaissent dans la liste des ingrédients sous un nom de fruit.",
+"e322":"Lie l'eau et les matières grasses, fluidifie le chocolat pour faciliter le moulage et réduit la quantité de beurre de cacao nécessaire, bien plus coûteux.",
+"e420":"Apportent un goût sucré et du corps tout en permettant d'afficher « sans sucres ajoutés » et de réduire la valeur calorique déclarée.",
+"e960":"Remplace tout ou partie du sucre à faible dose tout en permettant de mettre en avant une origine végétale (« stévia ») sur l'emballage.",
+"e210":"Prolonge fortement la durée de conservation des boissons et sauces acides à température ambiante.",
+"e500":"Fait lever rapidement et de façon régulière les pâtes de biscuiterie et boulangerie industrielle, ou corrige l'acidité.",
+"e551":"Garantit un écoulement fluide des poudres dans les machines d'ensachage et évite le mottage durant le stockage."
 };

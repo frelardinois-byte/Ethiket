@@ -185,13 +185,17 @@ function majHistorique(){
   const el=$("historique");if(!el)return;
   const a=histLire();
   if(!a.length){el.innerHTML="";return}
+  const btn=x=>{
+    const upf=Number(x.nova)===4||(x.mar>0);
+    const cls="pani"+(upf?" n4":"");
+    const meta=[x.nova===4?"NOVA 4 (ultra-transformé)":(x.mar>0?x.mar+" marqueur"+(x.mar>1?"s":""):(x.nova?"NOVA "+x.nova:"")),x.ns?"Nutri "+x.ns:""].filter(Boolean).join(" · ");
+    return '<button type="button" class="'+cls+'" data-code="'+esc(x.code)+'">'+esc(x.nom)+(meta?' <span class="altb">('+esc(meta)+")</span>":"")+"</button>";
+  };
+  const recents=a.slice(0,3).map(btn).join(""),suite=a.slice(3);
   el.innerHTML='<section class="hist" aria-label="Récemment consultés"><div class="histhead"><h2>Récemment consultés ('+a.length+')</h2><button type="button" class="histclr" id="histclr">Effacer</button></div>'
-    +'<div class="panl" style="padding-bottom:0">'+a.map(x=>{
-      const upf=Number(x.nova)===4||(x.mar>0);
-      const cls="pani"+(upf?" n4":"");
-      const meta=[x.nova===4?"NOVA 4 (ultra-transformé)":(x.mar>0?x.mar+" marqueur"+(x.mar>1?"s":""):(x.nova?"NOVA "+x.nova:"")),x.ns?"Nutri "+x.ns:""].filter(Boolean).join(" · ");
-      return '<button type="button" class="'+cls+'" data-code="'+esc(x.code)+'">'+esc(x.nom)+(meta?' <span class="altb">('+esc(meta)+")</span>":"")+"</button>";
-    }).join("")+"</div></section>";
+    +'<div class="panl" style="padding-bottom:0">'+recents+'</div>'
+    +(suite.length?plus("Voir les "+suite.length+" précédent"+(suite.length>1?"s":""),'<div class="panl" style="padding-bottom:0">'+suite.map(btn).join("")+"</div>"):"")
+    +"</section>";
 }
 
 async function fetchProduit(code){
@@ -472,6 +476,66 @@ function blocAllergenes(p){
   return '<div class="allerg">'+txt+"</div>";
 }
 
+const AZO_CODES=["e102","e104","e110","e122","e124","e129"];
+const EDUL_CODES=["e950","e951","e955","e960"];
+const POLYOL_CODES=["e420","e421","e953","e965","e966","e967","e968"];
+function detecterAlertesAlim(p,r,sansIng){
+  const tags=(p&&p.additives_tags||[]).map(x=>String(x).replace(/^[a-z]{2}:/,"").toLowerCase());
+  const cs=r&&r.cs?r.cs:new Set();
+  const hasCode=c=>tags.indexOf(c)>=0||cs.has(c);
+  const ingRaw=p?(p.ingredients_text_fr||p.ingredients_text||""):"";
+  const ingN=ingRaw?norm(ingRaw):"";
+  return {
+    malto:Boolean(!sansIng&&r&&r.mar.some(m=>m.k&&m.k[0]==="maltodextrine")),
+    edul:EDUL_CODES.some(hasCode),
+    polyols:POLYOL_CODES.some(hasCode),
+    azo:AZO_CODES.filter(hasCode),
+    cafeine:Boolean(ingN&&/\bcafeine\b/.test(ingN))
+  };
+}
+
+function blocTrio(p,r,sansIng){
+  const nv=Number(p.nova_group)||0,
+        ns=(p.nutriscore_grade||p.nutrition_grades||"").toLowerCase(),
+        eco=(p.ecoscore_grade||"").toLowerCase(),
+        tous=sansIng?[]:[...r.add,...r.mar],
+        nAdd=(p.additives_tags||[]).length,
+        nMar=Math.max(nAdd,tous.length);
+  const upfWarn=nv===4||(!sansIng&&tous.length>0);
+  const novaVal=nv?("NOVA "+nv):(upfWarn?"Marqueurs":"?");
+  const novaSub=sansIng&&nAdd===0?"ingrédients absents":(nMar?nMar+" additif"+(nMar>1?"s":"")+"/marq.":"aucun marqueur repéré");
+  const nsBadge=NSCOL[ns]
+    ? '<span class="triob'+(/^[bcd]$/.test(ns)?" lt":"")+'" style="background:'+NSCOL[ns]+'">'+ns.toUpperCase()+"</span>"
+    : '<span class="triob vide">—</span>';
+  const ecoBadge=ECOCOL[eco]
+    ? '<span class="triob'+(/^[bcd]$/.test(eco)?" lt":"")+'" style="background:'+ECOCOL[eco]+'">'+eco.toUpperCase().replace("-PLUS","+")+"</span>"
+    : '<span class="triob vide">—</span>';
+  return '<div class="trio" aria-label="Repères principaux du produit">'
+    +'<a href="#bloc-nut" class="trioc'+(upfWarn?" warn":"")+'"><span class="triol">Transformation</span><span class="triov">'+esc(novaVal)+'</span><span class="trios">'+esc(novaSub)+'</span></a>'
+    +'<a href="#bloc-nut-val" class="trioc"><span class="triol">Nutri-Score</span>'+nsBadge+'<span class="trios">'+(ns?"nutrition":"non calculé")+'</span></a>'
+    +'<a href="#bloc-eco" class="trioc"><span class="triol">Green-Score</span>'+ecoBadge+'<span class="trios">'+(eco?"environnement":"non calculé")+'</span></a>'
+    +'</div>';
+}
+
+function blocDrapeaux(p,r,sansIng){
+  const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]),a=t=>tg.indexOf(t)>=0;
+  const al=detecterAlertesAlim(p,r,sansIng);
+  const items=[];
+  if(BIO_TAGS.some(a))items.push(Number(p.nova_group)===4?"Bio certifié (faux ami : ultra-transformé)":"Bio certifié");
+  if(a("en:palm-oil"))items.push("Contient de l'huile de palme");
+  else if(a("en:may-contain-palm-oil"))items.push("Peut contenir de l'huile de palme");
+  else if(a("en:palm-oil-free"))items.push("Sans huile de palme");
+  if(al.malto)items.push("Maltodextrine (glucide rapide absent des « sucres »)");
+  if(al.edul)items.push("Contient des édulcorants");
+  if(al.polyols)items.push("Contient des polyols");
+  if(al.azo.length)items.push("Colorants avec avertissement enfant obligatoire ("+al.azo.map(x=>x.toUpperCase()).join(", ")+")");
+  if(al.cafeine)items.push("Contient de la caféine");
+  const occ=origineSensible(p);
+  if(occ)items.push("Origine : "+occ.courte);
+  if(!items.length)return "";
+  return '<p class="flags"><b>Points clés :</b> '+items.map(esc).join(" &middot; ")+"</p>";
+}
+
 function blocNutrition(p,r){
   const N=p.nutriments||{},boisson=estBoisson(p),S=boisson?SEUILS.boisson:SEUILS.solide,
         u=boisson?"100 ml":"100 g",
@@ -481,12 +545,14 @@ function blocNutrition(p,r){
         sug=nb(N.sugars_100g),sel=nb(N.salt_100g),
         fib=nb(N.fiber_100g),pro=nb(N.proteins_100g),
         nAdd=(p.additives_tags||[]).length,
-        sansIng=!(p.ingredients_text_fr||p.ingredients_text),
+        ingRaw=p.ingredients_text_fr||p.ingredients_text||"",
+        sansIng=!ingRaw,
         res=r||(sansIng?{add:[],mar:[],mel:[]}:analyse(texteIng(p))),
         tous=[...res.add,...res.mar].sort((a,b)=>a.niv-b.niv),
         nMar=tous.length,
-        nv=Number(p.nova_group)||0;
-  let h='<section class="bloc b-nut" id="bloc-nut"><h2>Repères nutritionnels et ultra-transformation</h2>';
+        nv=Number(p.nova_group)||0,
+        al=detecterAlertesAlim(p,res,sansIng);
+  let h='<section class="bloc b-nut" id="bloc-nut"><h2>Repères nutritionnels et ultra-transformation</h2><div class="nutgrid"><div>';
 
   h+='<p class="nutsec">Ultra-transformation, NOVA et additifs</p>';
   if(nv){
@@ -500,34 +566,37 @@ function blocNutrition(p,r){
   const la=listeAdditifs(p,sansIng?null:res);
   const nbChips=la?(la.match(/class="adx/g)||[]).length:0;
   const nbTotal=Math.max(nAdd,nMar,nbChips);
-  const addKpi=(sansIng&&nAdd===0)
-    ? '<div class="kp"><b>&mdash;</b><span>marqueurs (liste absente)</span></div>'
-    : '<div class="kp"><b>'+nbTotal+'</b><span>additif'+(nbTotal>1?'s / marqueurs':' / marqueur')+'</span></div>';
-  h+='<div class="kpi">'+addKpi+'<div class="kp"><b>'+(nv||'?')+'</b><span>groupe NOVA</span></div></div>';
+  if(sansIng&&nAdd===0){
+    h+='<p class="muted" style="margin-bottom:8px">Liste d\'ingrédients absente dans Open Food Facts : impossible de vérifier les additifs ou marqueurs d\'ultra-transformation.</p>';
+  }else{
+    h+='<p class="muted" style="margin-bottom:8px"><b>'+nbTotal+'</b> additif'+(nbTotal>1?'s ou marqueurs repérés':' ou marqueur repéré')+(nbTotal?'. Touche une pastille pour lire son rôle, sa preuve et ce qui est en jeu.':'.')+'</p>';
+  }
 
   if(la){
     const n1=tous.filter(x=>x.niv===1).length,n2=tous.filter(x=>x.niv===2).length,n3=tous.filter(x=>x.niv===3).length;
-    h+='<div class="adl">'+la+'</div><div class="addet" id="addet" aria-live="polite"></div>'
-      +'<p class="muted adhint">Touche un additif ou un marqueur pour savoir ce que c\'est, son rôle et ce qui est en jeu.</p>';
+    h+='<div class="adl">'+la+'</div><div class="addet" id="addet" aria-live="polite"></div>';
     if(n1||n2||n3){
       h+='<div class="tally">'
         +(n1?'<span class="tv"><span class="pa pa-n1" aria-hidden="true"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")
         +(n2?'<span class="tv"><span class="pa pa-n2" aria-hidden="true"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")
         +(n3?'<span class="tv"><span class="pa pa-n3" aria-hidden="true"></span>'+n3+" à confirmer</span>":"")+"</div>";
     }
-    if(sansIng)h+='<p class="muted" style="margin-bottom:8px">Liste d\'ingrédients absente dans Open Food Facts : impossible de vérifier d\'éventuels autres marqueurs d\'ultra-transformation.</p>';
-  }else if(sansIng){
-    h+='<p class="muted" style="margin-bottom:8px">Liste d\'ingrédients absente dans Open Food Facts : impossible de vérifier les additifs ou les marqueurs d\'ultra-transformation.</p>';
-  }else{
+    if(sansIng)h+='<p class="muted" style="margin-bottom:8px">Liste d\'ingrédients absente : impossible de vérifier les marqueurs sans code E (maltodextrine, arômes, sirops…).</p>';
+  }else if(!sansIng){
     h+='<p class="muted" style="margin-bottom:8px">Aucun additif ni marqueur d\'ultra-transformation repéré dans la liste connue.</p>';
   }
+
+  const repHtml=ingRaw?('<div class="ingraw">'+esc(ingRaw)+'</div>'+blocReperesListe(ingRaw))
+    :'<p class="muted">Liste brute des ingrédients non renseignée dans Open Food Facts.</p>';
+  h+=plus("Liste brute des ingrédients et ordre par poids",repHtml);
   h+=plus("Comprendre NOVA, marqueurs et preuve scientifique",
-    "<p>Le groupe NOVA vient d'Open Food Facts ; les marqueurs (additifs, arômes, amidons modifiés, sucres fractionnés) sont repérés par Ethiket dans la liste d'ingrédients. Selon la règle NOVA, un seul marqueur correspond en principe au groupe 4.</p>"
+    "<p>Le groupe NOVA vient d'Open Food Facts ; les marqueurs (additifs, arômes, maltodextrine, amidons modifiés, sucres fractionnés) sont repérés par Ethiket dans la liste d'ingrédients. Selon la règle NOVA, un seul marqueur correspond en principe au groupe 4.</p>"
     +"<p>L'ANSES estime que ces classifications ne peuvent pas être traduites directement en niveau de risque sanitaire. Les études citées ici portent sur l'alimentation entière dans la durée, et la dose d'additifs reste inconnue.</p>"
     +(typeof ENJ_POURQUOI!=="undefined"?"<p>"+esc(ENJ_POURQUOI)+"</p>":""));
   if(!sansIng&&tous.length)h+=listeFiches(tous);
+  h+='</div>';
 
-  h+='<div class="nutsep"><p class="nutsec">Nutri-Score et valeurs pour '+u+'</p>';
+  h+='<div class="nutsep" id="bloc-nut-val"><p class="nutsec">Nutri-Score et valeurs pour '+u+'</p>';
   h+='<div class="nsrow">';
   if(NSCOL[ns])h+='<div class="nsb'+(/^[bcd]$/.test(ns)?" c":"")+'" style="background:'+NSCOL[ns]+'">'+ns.toUpperCase()+"</div>";
   else h+='<div class="nsb x">non<br>calculé</div>';
@@ -546,9 +615,18 @@ function blocNutrition(p,r){
     if(val!=null)aucune=false;
     h+='<div class="nut"><div class="nutop"><span class="nd d-'+(niv||"neutre")+'" aria-hidden="true"></span><span class="nn">'+nom+'</span><span class="nv">'+fmt(val,unite)+'</span><span class="nq">'+(niv?MOT[niv]:"")+"</span></div>"+jauge(val,seuil)+"</div>";
   }
+  if(al.malto){
+    h+='<p class="nutnote"><b>À noter sur la ligne « Sucres » :</b> ce produit contient de la <b>maltodextrine</b>. Bien que son index glycémique soit élevé (proche du glucose), la réglementation ne la classe pas dans les « dont sucres » du tableau nutritionnel.</p>';
+  }
+  if(al.edul||al.polyols){
+    h+='<p class="nutnote"><b>Édulcorants / polyols repérés :</b> ils réduisent la teneur en sucres affichée (et améliorent souvent le Nutri-Score) tout en maintenant un goût sucré et une formulation industrielle'+(al.polyols?'. Au-delà de 10 % de polyols ajoutés, la mention « effets laxatifs » est obligatoire (règlement CE 1333/2008).':'.')+'</p>';
+  }
+  if(al.azo.length){
+    h+='<p class="nutnote"><b>Mention légale enfants :</b> '+esc(al.azo.map(x=>x.toUpperCase()).join(", "))+' relève'+(al.azo.length>1?'nt':'')+' de l\'avertissement obligatoire : « peut avoir des effets indésirables sur l\'activité et l\'attention chez les enfants » (règlement CE 1333/2008).</p>';
+  }
   if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
   else h+='<p class="muted" style="padding:10px 0 0">Valeurs pour '+u+'.</p>'+plus("D'où viennent ces seuils","<p>Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les deux chiffres sous chaque barre sont ces seuils.</p><p>Pour les boissons ils sont deux fois plus bas, et l'application les adapte automatiquement.</p><p>Les calories n'ont pas de jauge : aucun seuil officiel n'existe pour 100 g, tout dépendant de la portion et du reste de la journée.</p>");
-  return h+"</div></section>";
+  return h+"</div></div></section>";
 }
 
 function ficheLabel(o,i){
@@ -621,24 +699,37 @@ function blocOrigine(p){
   return h+"</section>";
 }
 
+function origineSensible(p){
+  const brut=[p.origins,p.manufacturing_places].filter(Boolean).join(" ")+" "+(p.origins_tags||[]).join(" ");
+  const t=norm(brut);
+  if(!t.trim())return null;
+  const occ=TERRITOIRES.find(x=>x.cles.some(k=>t.includes(k)));
+  if(occ)return {type:"occ",courte:occ.nom+" ("+occ.regime+")",titre:occ.nom,detail:"Territoire occupé : "+occ.regime+".",juridique:occ.droit};
+  const amb=AMBIGUS.find(x=>x.cles.some(k=>t.includes(k)));
+  if(amb)return {type:"amb",courte:amb.pays+" (ambiguïté "+amb.terr+")",titre:amb.pays+" / "+amb.terr,detail:"Cette mention déclarative ne permet pas de trancher entre "+amb.pays+" et "+amb.terr+".",juridique:amb.texte};
+  return null;
+}
+
 function accroche(p,r,S){
-  const N=p.nutriments||{},forts=[],
+  const N=p.nutriments||{},forts=[],bas=[],
     sansIng=!(p.ingredients_text_fr||p.ingredients_text),
-    f=(v,s,mot)=>{if(v!=null&&!isNaN(v)&&s&&v>s[1])forts.push(mot)};
-  f(nb(N.sugars_100g),S.sug,"très sucré");
+    f=(v,s,motH,motB)=>{
+      if(v==null||isNaN(v)||!s)return;
+      if(v>s[1])forts.push(motH);
+      else if(v<=s[0]&&motB)bas.push(motB);
+    };
+  f(nb(N.sugars_100g),S.sug,"très sucré","peu sucré");
+  f(nb(N["saturated-fat_100g"]),S.sat,"riche en graisses saturées");
   f(nb(N.fat_100g),S.fat,"très gras");
-  f(nb(N.salt_100g),S.sel,"très salé");
-  const tous=[...r.add,...r.mar],n=tous.length;
-  let a="";
-  if(forts.length)a=forts.join(", ").replace(/, ([^,]*)$/," et $1");
-  const nv=Number(p.nova_group)||0;
-  if(nv===4)a+=(a?". ":"")+"Ultra-transformé";
-  else if(nv===1)a+=(a?". ":"")+"Peu ou pas transformé";
-  else if(nv===2||nv===3)a+=(a?". ":"")+"Transformé";
-  if(sansIng)a+=(a?". ":"")+"Liste d'ingrédients absente dans la base";
-  else if(n)a+=(a?". ":"")+n+" marqueur"+(n>1?"s":"")+" repéré"+(n>1?"s":"")+" ici";
-  if(!a)a="Rien de signalé par les données disponibles";
-  return a.charAt(0).toUpperCase()+a.slice(1)+".";
+  f(nb(N.salt_100g),S.sel,"très salé","peu salé");
+  const parties=[];
+  if(forts.length)parties.push(forts.join(", ").replace(/, ([^,]*)$/," et $1"));
+  else if(bas.length)parties.push(bas.join(" et "));
+  if(sansIng)parties.push("liste d'ingrédients absente");
+  const al=(p.allergens_tags||[]).length;
+  if(al)parties.push(al+" allergène"+(al>1?"s":"")+" déclaré"+(al>1?"s":""));
+  const txt=parties.length?parties.join(" · "):"Aucun excès nutritionnel majeur sur les données disponibles";
+  return txt.charAt(0).toUpperCase()+txt.slice(1)+".";
 }
 
 function qteGrammes(q){
@@ -686,6 +777,10 @@ function fetchT(url,ms){
   });
 }
 async function alternatives(p){
+  const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
+  const resP=sansIng?{add:[],mar:[]}:analyse(texteIng(p));
+  const estUpf=Number(p.nova_group)===4||(!sansIng&&resP.add.length+resP.mar.length>0);
+  const titre=estUpf?"Alternatives moins transformées ou mieux classées dans le même rayon":"Mieux classé au Nutri-Score dans le même rayon";
   const brut=[].concat(p.categories_hierarchy||[],p.categories_tags||[]).filter(c=>c.startsWith("en:")).reverse();
   const essais=[];
   const pushCat=tag=>{
@@ -695,11 +790,12 @@ async function alternatives(p){
   };
   pushCat(p.compared_to_category);
   for(const c of brut){pushCat(c);if(essais.length>=3)break}
-  if(!essais.length)return '<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">La catégorie précise de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents fiables sans risquer de mélanger des aliments sans rapport.</p></section>';
+  if(!essais.length)return '<section class="bloc b-alt2"><h2>'+titre+'</h2><p class="muted">La catégorie précise de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents fiables sans risquer de mélanger des aliments sans rapport.</p></section>';
   const ns=ORDRE[(p.nutriscore_grade||"").toLowerCase()]||0;
-  if(!ns)return '<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">Ce produit n\'a pas de Nutri-Score calculé : il n\'y a rien à comparer.</p></section>';
-  if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux classé à chercher.</p></section>';
-  const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|");
+  if(!ns)return '<section class="bloc b-alt2"><h2>'+titre+'</h2><p class="muted">Ce produit n\'a pas de Nutri-Score calculé : il n\'y a rien à comparer.</p></section>';
+  if(ns===1&&!estUpf)return '<section class="bloc b-alt2"><h2>'+titre+'</h2><p class="muted">Ce produit est déjà classé A et sans marqueur d\'ultra-transformation repéré dans notre base.</p></section>';
+  const chercherSimpleA=(ns===1&&estUpf);
+  const mieux=chercherSimpleA?"a|b":["a","b","c","d","e"].slice(0,ns-1).join("|");
   let lot=[],erreur="";
   const rangPays=x=>{
     const c=x.countries_tags||[];
@@ -709,7 +805,7 @@ async function alternatives(p){
   };
   for(const slug of essais){
     let d=null;
-    const cle="ethiket-alt:"+slug+":"+mieux;
+    const cle="ethiket-alt:"+slug+":"+mieux+(chercherSimpleA?":upf":"");
     try{const mem=sessionStorage.getItem(cle);if(mem)d=JSON.parse(mem)}catch(e){}
     if(!d){
       if(navigator.onLine===false){erreur="appareil hors ligne";break}
@@ -725,9 +821,13 @@ async function alternatives(p){
         break;
       }
     }
-    const estNova4=x=>Number(x.nova_group)===4?1:0;
+    const estNova4=x=>Number(x.nova_group)===4?1:(Number(x.nova_group)>0?0:0.5);
     lot=(d&&d.products||[])
-      .filter(x=>x.code!==p.code&&x.nutriscore_grade&&(ORDRE[x.nutriscore_grade]||9)<ns)
+      .filter(x=>{
+        if(x.code===p.code||!x.nutriscore_grade)return false;
+        if(chercherSimpleA)return Number(x.nova_group)>0&&Number(x.nova_group)<4;
+        return (ORDRE[x.nutriscore_grade]||9)<ns;
+      })
       .sort((a,b)=>rangPays(a)-rangPays(b)
                  ||estNova4(a)-estNova4(b)
                  ||(ORDRE[a.nutriscore_grade]||9)-(ORDRE[b.nutriscore_grade]||9)
@@ -735,17 +835,19 @@ async function alternatives(p){
       .slice(0,3);
     if(lot.length)break;
   }
-  let h='<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2>';
+  let h='<section class="bloc b-alt2"><h2>'+titre+'</h2>';
   if(!lot.length){
     if(erreur){
       h+='<p class="muted">Open Food Facts n\'a pas répondu ('+esc(erreur)+'). Leur moteur de recherche limite parfois les requêtes rapides.</p>'
         +'<div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div>';
+    }else if(chercherSimpleA){
+      h+='<p class="muted">Bien que ce produit soit classé A au Nutri-Score, il reste ultra-transformé et aucun équivalent non ultra-transformé (NOVA 1 à 3) n\'a été trouvé dans ce sous-rayon précis.</p>';
     }else{
       h+='<p class="muted">Aucun produit mieux classé n\'a été trouvé dans ce sous-rayon précis. Les produits de ce type ont souvent des Nutri-Scores proches, ou la base est incomplète.</p>';
     }
     return h+"</section>";
   }
-  h+='<p class="muted">Même sous-rayon, meilleur Nutri-Score (Belgique en priorité, non ultra-transformés d\'abord). Touche un produit pour ouvrir sa fiche complète.</p>';
+  h+='<p class="muted">Même sous-rayon, non ultra-transformés en priorité (Belgique en premier). Touche un produit pour ouvrir sa fiche complète.</p>';
   let aNova4=false,tousNova4=true;
   for(const x of lot){
     const nv=Number(x.nova_group)||0;
@@ -906,66 +1008,63 @@ function labelsTrouves(p){
   return trouves;
 }
 
+function estProduitAnimal(p){
+  const c=(p.categories_tags||[]).join(" ");
+  return /(meat|poultry|beef|pork|chicken|ham|sausage|fish|seafood|salmon|tuna|dairy|milk|cheese|yogurt|butter|cream|egg|viande|poisson|lait|fromage|yaourt|beurre|oeuf)/.test(c);
+}
+
 function blocEthique(p){
   const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]),
+        a=t=>tg.indexOf(t)>=0,
+        sansIng=!(p.ingredients_text_fr||p.ingredients_text),
         eco=(p.ecoscore_grade||"").toLowerCase(),
         trouves=labelsTrouves(p);
-  const palme=tg.includes("en:palm-oil")?"Contient de l'huile de palme":tg.includes("en:may-contain-palm-oil")?"Peut contenir de l'huile de palme":null;
-  let h='<section class="bloc b-eco"><h2>Labels et environnement</h2>';
+  const palme=a("en:palm-oil")?"en contient"
+    :a("en:may-contain-palm-oil")?"peut en contenir"
+    :a("en:palm-oil-free")?"sans"
+    :sansIng?"liste d'ingrédients absente":"non déterminé";
+  let vg=a("en:vegan")?"oui":a("en:non-vegan")?"non":a("en:maybe-vegan")?"incertain"
+    :sansIng?"liste d'ingrédients absente":"non déterminé";
+  if(vg==="non"&&a("en:vegetarian"))vg="non, mais végétarien";
+  const bio=BIO_TAGS.some(a)?"certifié":"non revendiqué";
+  const occ=origineSensible(p);
+
+  let h='<section class="bloc b-eco" id="bloc-eco"><h2>Labels, environnement et mentions</h2>';
   if(ECOCOL[eco]){
     h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(/^[bcd]$/.test(eco)?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>Impact environnemental estimé (A+ à F, calcul Open Food Facts, distinct du Nutri-Score).</span></div></div>';
   }
+  h+='<div class="ecokv">';
+  h+='<div><b>Labels relevés :</b> '+(trouves.length?trouves.map(o=>esc(o.nom)).join(" &middot; "):"aucun label certifié relevé dans la base")+'</div>';
+  h+='<div><b>Bio :</b> '+esc(bio)+' &middot; <b>Huile de palme :</b> '+esc(palme)+' &middot; <b>Végane :</b> '+esc(vg)+'</div>';
+  const aLabelAnimal=trouves.some(o=>/biologique|Demeter|Nature & Progrès|Bleu-Blanc-Cœur|MSC|ASC|Label Rouge|plein air|AOP|AOC/i.test(o.nom));
+  if(estProduitAnimal(p)&&!aLabelAnimal){
+    h+='<div><b>Bien-être animal / élevage :</b> aucun label certifiant un mode d\'élevage ou de pêche relevé ici.</div>';
+  }
+  if(occ){
+    h+='<div><b>Origine ('+esc(occ.titre)+') :</b> '+esc(occ.detail)+'</div>';
+  }
+  h+='</div>';
+
   if(trouves.length){
-    h+='<div class="ecolist">'+trouves.map(o=>'<span class="ecotag">'+esc(o.nom)+'</span>').join("")+'</div>';
     h+=plus("Détail des labels relevés ("+trouves.length+")",
       '<p class="muted" style="margin-bottom:8px">Un label certifie un périmètre précis, jamais une entreprise entière.</p>'
       +trouves.map((o,j)=>ficheLabel(o,j)).join(""));
-  }else{
-    h+='<p class="muted">'+(ECOCOL[eco]?"Aucun label certifié relevé dans Open Food Facts.":"Aucun label certifié et aucune empreinte environnementale renseignée dans la base.")+'</p>';
   }
-  if(palme)h+='<p class="muted" style="margin-bottom:6px"><b>Huile de palme :</b> '+esc(palme)+'.</p>';
-  h+=plus("Explications et limites de ce bloc",
+  if(occ){
+    h+=plus("Cadre juridique sur l'origine ("+esc(occ.titre)+")","<p>"+esc(occ.juridique)+"</p>");
+  }
+  h+=plus("Explications et limites (Green-Score, bio, palme, labels)",
     "<p><strong>Green-Score :</strong> il estime l'empreinte environnementale par analyse de cycle de vie (Open Food Facts), indépendamment de la qualité nutritionnelle.</p>"
-    +"<p><strong>Absence de label :</strong> un label est payant et volontaire ; son absence ne juge pas la qualité intrinsèque du produit.</p>"
-    +(palme?"<p><strong>Huile de palme :</strong> l'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>":"")
-    +"<p><strong>Périmètre :</strong> ce bloc ne couvre ni le bien-être animal ni les pratiques du groupe propriétaire (traitées dans le bloc entreprise).</p>");
+    +"<p><strong>Bio et transformation :</strong> le bio garantit un mode de production agricole sans pesticides de synthèse, pas l'absence d'ultra-transformation.</p>"
+    +"<p><strong>Huile de palme et caractère végane :</strong> Open Food Facts les déduit en lisant la liste des ingrédients ; une formulation vague (« huile végétale ») ou absente donne « non déterminé ».</p>"
+    +"<p><strong>Absence de label :</strong> un label est payant et volontaire ; son absence ne juge pas la qualité intrinsèque du produit.</p>");
   return h+"</section>";
 }
 
 const LEGENDE='<div class="leg"><div class="lg"><span class="pa pa-n1" aria-hidden="true"></span><span><b>Établi</b> — reconnu par une autorité publique, mécanisme identifié</span></div><div class="lg"><span class="pa pa-n2" aria-hidden="true"></span><span><b>Convergent</b> — plusieurs types de preuves concordent</span></div><div class="lg"><span class="pa pa-n3" aria-hidden="true"></span><span><b>Signal à confirmer</b> — une seule étude, ou données précliniques</span></div></div>';
 
 const NSNOTE={a:"meilleure qualité nutritionnelle",b:"bonne qualité nutritionnelle",c:"qualité nutritionnelle moyenne",d:"qualité nutritionnelle médiocre",e:"qualité nutritionnelle la plus faible"};
-const LABELS=[
- ["en:organic","Bio certifié"],["fr:ab-agriculture-biologique","Bio (AB)"],["en:eu-organic","Bio européen"],
- ["en:fair-trade","Commerce équitable"],["en:fairtrade-international","Fairtrade"],["fr:bio-equitable","Bio équitable"],
- ["en:max-havelaar","Max Havelaar"],["en:msc","Pêche certifiée MSC"],["en:asc","Aquaculture certifiée ASC"],
- ["en:rainforest-alliance","Rainforest Alliance"],["en:palm-oil-free","Sans huile de palme"],["en:vegan","Végane"],["en:vegetarian","Végétarien"]
-];
 const BIO_TAGS=["en:organic","en:eu-organic","fr:ab-agriculture-biologique","fr:bio","en:fr-bio-01","en:be-bio-01","en:be-bio-02","en:eu-agriculture"];
-
-function blocCles(p){
-  const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]);
-  const a=t=>tg.indexOf(t)>=0;
-  const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
-
-  const palme=a("en:palm-oil")?"en contient"
-    :a("en:may-contain-palm-oil")?"peut en contenir"
-    :a("en:palm-oil-free")?"sans"
-    :sansIng?"liste absente":"non déterminé";
-
-  let vg=a("en:vegan")?"oui":a("en:non-vegan")?"non":a("en:maybe-vegan")?"incertain"
-    :sansIng?"liste absente":"non déterminé";
-  if(vg==="non"&&a("en:vegetarian"))vg="non, mais végétarien";
-
-  const bio=BIO_TAGS.some(a)?"certifié":"non revendiqué";
-
-  const c=(t,v)=>'<span class="cle"><b>'+t+"</b>"+esc(v)+"</span>";
-  return '<div class="cles">'+c("Huile de palme",palme)+c("Végane",vg)+c("Bio",bio)+"</div>"
-    +plus("D'où viennent ces trois mentions",
-      "<p>L'huile de palme et le caractère végane ne sont pas vérifiés : Open Food Facts les déduit en lisant la liste des ingrédients. Un ingrédient mal nommé, une huile notée simplement « huile végétale » ou une liste absente, et la réponse devient « non déterminé ». Cela ne veut jamais dire « sans ».</p>"
-      +"<p>Le bio est d'une autre nature : c'est une allégation d'étiquette, contrôlée au moins une fois par an par un organisme certificateur indépendant et agréé. Elle porte sur le mode de production agricole, pas sur la transformation : un produit bio peut être ultra-transformé et contenir des additifs, ceux qu'autorise le cahier des charges biologique.</p>"
-      +"<p>« Non revendiqué » ne signifie pas « pas bio » : le fabricant peut ne pas avoir demandé la certification, ou Open Food Facts peut ne pas avoir enregistré le label.</p>");
-}
 
 /* ---- Volet entreprises. Ne s'affiche que sur un rattachement vérifié. ---- */
 function groupeDe(p){
@@ -1008,10 +1107,7 @@ function blocEntreprise(p){
   const t=groupeDe(p);
   if(!t){
     return h+'<p class="muted">Cette marque n\'est pas rattachée à un groupe dans Ethiket. '
-      +'Nous n\'affichons que les rattachements vérifiés sur une source institutionnelle — '
-      +'communiqué de transaction, rapport annuel ou décision d\'autorité. Les rachats et '
-      +'cessions sont fréquents, et une table périmée ferait dire à cette application des '
-      +'choses fausses sur une entreprise réelle. L\'absence ici ne dit rien du produit.</p>'
+      +'Seuls les rattachements vérifiés sur source institutionnelle datée sont affichés ; l\'absence ici ne dit rien du produit.</p>'
       +plus("Pourquoi si peu de marques",
         "<p>Relier une marque à son propriétaire paraît simple et ne l'est pas. Magnum et Ben &amp; Jerry's ont quitté Unilever le 6 décembre 2025. Stimorol a quitté Mondelez en octobre 2023. Les céréales Kellogg's vendues en Europe appartiennent à Mars, et non à Ferrero, qui n'a racheté que la branche nord-américaine. Les bases ouvertes ne suivent pas ces mouvements.</p>"
         +"<p>Nous avons donc écarté toute marque que nous n'avons pas pu vérifier nous-mêmes sur un document de l'entreprise ou d'une autorité. Elles sont absentes plutôt qu'incertaines.</p>")+"</section>";
@@ -1025,17 +1121,21 @@ function blocEntreprise(p){
   if(t.e.n)h+='<p class="entn">'+esc(t.e.n)+"</p>";
 
   const dos=(typeof DOSSIERS!=="undefined"&&DOSSIERS[g])||[];
-  h+="<h3>Mises en cause</h3>";
-  if(dos.length)h+=dos.map(d=>ligneDossier(d,g)).join("");
-  else h+='<p class="muted">Aucune condamnation, sanction d\'autorité publique, enquête judiciaire '
+  const v=(typeof VERTUEUX!=="undefined"&&VERTUEUX[g])||[];
+  h+='<p class="muted" style="margin:10px 0 8px"><b>Bilan documenté :</b> '
+    +(dos.length?dos.length+" mise"+(dos.length>1?"s":"")+" en cause retenue"+(dos.length>1?"s":""):"aucune mise en cause retenue")
+    +(v.length?" &middot; "+v.length+" engagement"+(v.length>1?"s":"")+" vérifié"+(v.length>1?"s":""):"")+".</p>";
+
+  let detailHtml="";
+  detailHtml+="<h3>Mises en cause</h3>";
+  if(dos.length)detailHtml+=dos.map(d=>ligneDossier(d,g)).join("");
+  else detailHtml+='<p class="muted">Aucune condamnation, sanction d\'autorité publique, enquête judiciaire '
     +'documentée ni inscription sur liste officielle n\'a été retenue pour ce groupe dans les cinq '
     +'domaines de la charte. <b>Cette absence ne vaut pas quitus</b> : nos recherches ont été menées en '
     +'français et en anglais, et une décision d\'une autorité d\'un autre pays a pu nous échapper.</p>';
-
-  const v=(typeof VERTUEUX!=="undefined"&&VERTUEUX[g])||[];
   if(v.length){
-    h+="<h3>Engagements vérifiés par un tiers</h3>";
-    h+=v.map(x=>{
+    detailHtml+="<h3>Engagements vérifiés par un tiers</h3>";
+    detailHtml+=v.map(x=>{
       const errV=LIEN_ERREUR+"?title="+encodeURIComponent("Engagement "+g+" : "+x.t);
       return '<article class="dos dosv"><p class="dost">'+esc(x.t)+"</p>"
       +'<p class="dosm">'+esc(x.d)+(x.v?" &middot; vérifié le "+esc(x.v)+(dateAncienne(x.v)?" (vérification ancienne)":""):"")+"</p><p>"+esc(x.q)+"</p>"
@@ -1043,6 +1143,11 @@ function blocEntreprise(p){
       +'<p class="dossrc">Source : <a href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+esc(x.s)+'</a> &middot; <a href="'+errV+'" target="_blank" rel="noopener noreferrer">signaler une erreur</a></p></article>';
     }).join("");
   }
+  const titreDetail=dos.length||v.length
+    ? "Consulter les dossiers ("+dos.length+")"+(v.length?" et engagements ("+v.length+")":"")
+    : "Précision sur l'absence de dossier";
+  h+='<details class="plus completopen"><summary>'+titreDetail+'</summary><div class="dc">'+detailHtml+"</div></details>";
+
   if(typeof TERR_NOTE!=="undefined"){
     h+=plus("Territoires occupés",
       TERR_NOTE.split("\n\n").map(x=>"<p>"+esc(x)+"</p>").join("")
@@ -1186,10 +1291,11 @@ function resumeTexte(p){
 }
 
 function blocLimites(){
-  return '<section class="garde"><h3 style="margin-bottom:8px">Trois limites permanentes</h3><ul>'
+  return '<section class="garde"><h3 style="margin-bottom:8px">Repères et limites permanentes</h3><ul>'
     +'<li><strong>Dose inconnue :</strong> une présence est signalée, jamais une quantité.</li>'
     +'<li><strong>Alimentation entière :</strong> les études portent sur le régime global dans la durée, pas sur un paquet isolé.</li>'
     +'<li><strong>Preuve &ne; gravité :</strong> une pastille mesure l\'état de la connaissance, pas la dangerosité.</li>'
+    +'<li><strong>Hors périmètre :</strong> les rappels sanitaires par lot (RappelConso) et la migration des emballages ne sont pas vérifiés ici.</li>'
     +"</ul></section>";
 }
 
@@ -1202,17 +1308,17 @@ function blocAlerteUltra(p,r,sansIng){
   const bio=BIO_TAGS.some(t=>tg.indexOf(t)>=0);
   if(nv===4){
     return '<div class="upf upf-warn" role="region" aria-label="Alerte ultra-transformation">'
-      +'<p class="upf-t"><span class="pa pa-n1" aria-hidden="true"></span>Alerte : produit ultra-transformé (NOVA 4)</p>'
-      +'<p class="upf-m">Classé NOVA 4 par Open Food Facts'
-      +(!sansIng&&n?' &middot; '+n+' marqueur'+(n>1?'s':'')+' repéré'+(n>1?'s':'')+' : '+esc(noms)+'.'
-        :(sansIng?'. Liste d\'ingrédients absente pour détailler les marqueurs.':'.'))+'</p>'
-      +(bio?'<p class="upf-m">Faux ami : produit bio et ultra-transformé (le bio porte sur l\'agriculture, pas sur la transformation).</p>':'')
+      +'<p class="upf-t"><span class="pa pa-n1" aria-hidden="true"></span>Produit ultra-transformé (NOVA 4)</p>'
+      +'<p class="upf-m">'
+      +(!sansIng&&n?n+' marqueur'+(n>1?'s':'')+' repéré'+(n>1?'s':'')+' : '+esc(noms)+'.'
+        :(sansIng?'Liste d\'ingrédients absente pour détailler les marqueurs.':'Classé groupe 4 dans Open Food Facts.'))+'</p>'
+      +(bio?'<p class="upf-m">Faux ami : produit certifié bio mais ultra-transformé (le bio porte sur la culture agricole, pas sur la transformation).</p>':'')
       +'<a href="#bloc-nut" class="upf-jump">Voir détail NOVA et additifs</a>'
       +'</div>';
   }
   if(!sansIng&&n>0){
     return '<div class="upf upf-warn" role="region" aria-label="Alerte marqueurs d\'ultra-transformation">'
-      +'<p class="upf-t"><span class="pa pa-n2" aria-hidden="true"></span>Alerte : '+n+' marqueur'+(n>1?'s':'')+' d\'ultra-transformation repéré'+(n>1?'s':'')+'</p>'
+      +'<p class="upf-t"><span class="pa pa-n2" aria-hidden="true"></span>'+n+' marqueur'+(n>1?'s':'')+' d\'ultra-transformation repéré'+(n>1?'s':'')+'</p>'
       +'<p class="upf-m">'+(nv?'Open Food Facts indique NOVA '+nv+', mais ':'NOVA non calculé, mais ')
       +'Ethiket repère : '+esc(noms)+'.</p>'
       +'<a href="#bloc-nut" class="upf-jump">Voir détail NOVA et additifs</a>'
@@ -1220,14 +1326,14 @@ function blocAlerteUltra(p,r,sansIng){
   }
   if(sansIng){
     return '<div class="upf upf-inc" role="region" aria-label="Transformation non vérifiable">'
-      +'<p class="upf-t">Degré de transformation impossible à vérifier</p>'
-      +'<p>Liste d\'ingrédients absente dans Open Food Facts : impossible de repérer les marqueurs d\'ultra-transformation.</p>'
+      +'<p class="upf-t">Transformation impossible à vérifier</p>'
+      +'<p>Liste d\'ingrédients absente dans Open Food Facts : impossible de repérer additifs, maltodextrine ou arômes cachés.</p>'
       +'</div>';
   }
   if(nv>=1&&nv<=3){
     return '<div class="upf upf-ok" role="region" aria-label="Degré de transformation">'
       +'<p class="upf-t"><span class="pa pa-n3" aria-hidden="true"></span>'+esc(NOVA_T[nv])+' (NOVA '+nv+')</p>'
-      +'<p>Aucun marqueur d\'ultra-transformation connu repéré dans la liste d\'ingrédients.</p>'
+      +'<p>Aucun additif ni marqueur d\'ultra-transformation connu repéré.</p>'
       +'</div>';
   }
   return '<div class="upf upf-inc" role="region" aria-label="Degré de transformation">'
@@ -1257,7 +1363,6 @@ function rendreProduit(p){
   }
   const nom=p.product_name_fr||p.product_name||"Produit sans nom",
         r=analyse(texteIng(p)),
-        tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv),
         sansIng=!(p.ingredients_text_fr||p.ingredients_text);
   let h=blocEnqueteBilan(p);
 
@@ -1265,26 +1370,28 @@ function rendreProduit(p){
   const autrePanier=panierLire().slice().reverse().find(x=>x.code&&x.code!==p.code);
   h+='<section class="bloc prod b-prod">'+idProduit(p,nom,mk);
   h+='<p class="accr">'+esc(accroche(p,r,estBoisson(p)?SEUILS.boisson:SEUILS.solide))+"</p>";
+  h+=blocTrio(p,r,sansIng);
+  h+=blocDrapeaux(p,r,sansIng);
   h+=blocAlerteUltra(p,r,sansIng);
-  h+=blocCles(p);
   h+=blocAllergenes(p);
   h+='<div class="brow" style="margin-top:14px">'
     +'<button type="button" class="b2" id="addpan">Ajouter au panier</button>'
-    +(autrePanier?'<button type="button" class="b2 bsec" id="cmpdirect" data-code="'+esc(autrePanier.code)+'">Comparer à '+esc(autrePanier.nom.slice(0,26))+"</button>":"")
+    +(autrePanier?'<button type="button" class="b2 bsec" id="cmpdirect" data-code="'+esc(autrePanier.code)+'">Comparer à '+esc(autrePanier.nom.slice(0,22))+"</button>":"")
     +'<button type="button" class="b2 bsec" id="copier">Copier le résumé</button>'
+    +'<button type="button" class="b2 bsec" id="rescanbtn">Autre scan</button>'
     +"</div>";
   h+="</section>";
 
   h+=blocNutrition(p,r);
   h+=blocEthique(p);
+  h+=blocEntreprise(p);
 
   if(r.mel.length){
     h+='<section class="bloc mel b-mel"><h2>Combinaison repérée</h2><p class="muted">Les additifs sont presque toujours évalués un par un, faute de données sur leurs effets quand ils sont avalés ensemble. Les travaux sur les mélanges sont récents, et ce produit correspond à un profil identifié.</p>';
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
     h+="</section>";
   }
-  h+='<div id="alts"><section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
-  h+=blocEntreprise(p);
+  h+='<div id="alts"><section class="bloc b-alt2"><h2>Alternatives dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
   h+=blocOrigine(p);
   h+=blocPrix(p);
   h+=pied(p);
@@ -1401,7 +1508,11 @@ function manquesDe(p){
 function blocContribuer(p){
   const c=Math.round((p.completeness||0)*100),m=manquesDe(p);
   if(c>=90&&!m.length)return "";
-  let h='<section class="bloc b-contrib"><h2>Cette fiche est incomplète</h2>';
+  const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
+  const n=p.nutriments||{};
+  const sansNut=(n["energy-kcal_100g"]==null&&n.energy_100g==null);
+  const critique=(sansIng||sansNut);
+  let h='<section class="bloc b-contrib'+(critique?"":" completonly")+'"><h2>Cette fiche est incomplète</h2>';
   h+="<p>Fiche Open Food Facts complétée à "+c+" %"
     +(m.length?", il y manque "+esc(m.length===1?m[0]:m.slice(0,-1).join(", ")+" et "+m[m.length-1]):"")+".</p>";
   h+="<p>Une fiche incomplète peut masquer des ingrédients, donc des additifs. Vérifie sur l'emballage avant de conclure quoi que ce soit.</p>";
@@ -1421,7 +1532,7 @@ function pied(p){
 }
 function poser(h){
   const el=$("res");el.innerHTML=h;
-  document.body.classList.toggle("has-limites",Boolean(h&&h.indexOf("Trois limites permanentes")>=0));
+  document.body.classList.toggle("has-limites",Boolean(h&&h.indexOf("limites permanentes")>=0));
   brancherImages(el);
   el.querySelectorAll(".fh").forEach(b=>{
     b.addEventListener("click",()=>{
@@ -1441,12 +1552,12 @@ let PRODUIT=null;
 function chargerAlts(p,id){
   const rid=id==null?reqId:id;
   const z=document.getElementById("alts");
-  if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section>';
+  if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Alternatives dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section>';
   alternatives(p).then(html=>{
     if(rid!==reqId)return;
     const z2=document.getElementById("alts");
     if(z2){
-      z2.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';
+      z2.innerHTML=html||'<section class="bloc b-alt2"><h2>Alternatives dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';
       brancherImages(z2);
       const rb=document.getElementById("altretry");
       if(rb)rb.addEventListener("click",()=>chargerAlts(p,rid));
@@ -1456,7 +1567,7 @@ function chargerAlts(p,id){
     if(rid!==reqId)return;
     const z2=document.getElementById("alts");
     if(z2){
-      z2.innerHTML='<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+'.</p><div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div></section>';
+      z2.innerHTML='<section class="bloc b-alt2"><h2>Alternatives dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+'.</p><div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div></section>';
       const rb=document.getElementById("altretry");
       if(rb)rb.addEventListener("click",()=>chargerAlts(p,rid));
     }
@@ -1492,12 +1603,20 @@ function brancherProduit(p,id){
       if(c.length>=8&&p.code)comparerProduits(p.code,c);
     });
   }
+  const rs=document.getElementById("rescanbtn");
+  if(rs){
+    rs.addEventListener("click",()=>{
+      stopScan();
+      window.scrollTo({top:0,behavior:"smooth"});
+      startScan();
+    });
+  }
   chargerAlts(p,id);
 }
 
 const MODE_AIDE={
-  rapide:"L'essentiel : ultra-transformation, nutrition, labels et alternatives (détails en déroulé).",
-  complet:"Tout afficher : fiches complètes, origine, prix au 100 kcal et notes de méthode."
+  rapide:"En bref : scores, ultra-transformation, allergènes et alternatives (détails en déroulé).",
+  complet:"Tout afficher : dossiers d'entreprise ouverts, fiches complètes, origine et prix au 100 kcal."
 };
 function appliquerMode(){
   let m="rapide";
@@ -1508,6 +1627,7 @@ function appliquerMode(){
   if(r)r.checked=true;
   const h=document.getElementById("segh");
   if(h)h.textContent=MODE_AIDE[m];
+  document.querySelectorAll('#res details.plus.completopen').forEach(d=>{d.open=(m==="complet")});
 }
 function choisirMode(v){
   const nv=v==="complet"?"complet":"rapide";

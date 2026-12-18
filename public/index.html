@@ -38,10 +38,10 @@ header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--i
 .band span:nth-child(2){background:var(--oliv)}
 .band span:nth-child(3){background:var(--briq)}
 .band span:nth-child(4){background:var(--orng)}
-.topnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin:16px 0 0;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14.5px}
-.topnav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500;white-space:nowrap}
-.topnav a:hover{text-decoration:underline;text-underline-offset:3px}
-.topnav a[aria-current="page"]{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.subnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:20px 0 0;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500;white-space:nowrap}
+.subnav a:hover{text-decoration:underline;text-underline-offset:3px}
+.subnav a:focus-visible{outline:2px solid var(--orng);outline-offset:3px;border-radius:4px}
 
 @media(min-width:920px){
   .workspace{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;align-items:start;margin-bottom:18px}
@@ -49,7 +49,9 @@ header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--i
   .workspace #moderow{margin-bottom:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
   #res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:18px}
   #res>*{margin-bottom:0}
-  #res>.b-enq,#res>.b-prod,#res>.b-cmp,#res>.b-mel,#res>.b-contrib,#res>.garde,#res>.b-alt,#res>.full{grid-column:1 / -1}
+  #res>.b-enq,#res>.b-prod,#res>.b-nut,#res>#alts,#res>.b-cmp,#res>.b-mel,#res>.b-contrib,#res>.garde,#res>.b-alt,#res>.full{grid-column:1 / -1}
+  .nutgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .nutgrid .nutsep{border-top:none;margin-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:24px}
 }
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
@@ -168,17 +170,37 @@ input:focus,textarea:focus{outline:2px solid var(--orng);outline-offset:-1px}
 .gr0{color:var(--ink2)}
 .src2{font-size:13.5px;color:var(--ink3);margin:0 0 12px}
 .disc{font-size:14.5px;line-height:1.55;background:var(--accb);border:1px solid var(--orng);border-radius:6px;padding:11px 13px;margin:0 0 12px;color:var(--ink)}
-.upf{margin:13px 0 0;padding:13px 15px;border-radius:6px;border:1px solid var(--line);border-left:5px solid var(--briq);background:var(--melb);color:var(--ink)}
-.upf.upf-warn{border-color:var(--orng);border-left:5px solid var(--briq);background:var(--melb)}
-.upf.upf-ok{border-color:var(--line);border-left:5px solid var(--oliv);background:var(--accb)}
-.upf.upf-inc{border-color:var(--line);border-left:5px solid var(--sabl);background:var(--accb)}
-.upf-t{font-family:"Poppins",system-ui,sans-serif;font-size:16px;font-weight:600;margin:0 0 5px;line-height:1.35;display:flex;align-items:center;gap:9px;color:var(--ink)}
+.upf{margin:12px 0 0;padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:var(--melb);color:var(--ink)}
+.upf.upf-warn{border:1.5px solid var(--briq);background:var(--melb)}
+.upf.upf-ok{border-color:var(--oliv);background:var(--accb)}
+.upf.upf-inc{border-color:var(--sabl);background:var(--accb)}
+.upf-t{font-family:"Poppins",system-ui,sans-serif;font-size:16px;font-weight:600;margin:0 0 4px;line-height:1.35;display:flex;align-items:center;gap:9px;color:var(--ink)}
 .upf p{font-size:14.5px;line-height:1.55;margin:0 0 6px;color:var(--ink2)}
 .upf p:last-child{margin-bottom:0}
 .upf .upf-m{font-size:14px;color:var(--ink);font-weight:500}
 .upf-jump{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:7px 13px;border:1px solid var(--bord);border-radius:6px;background:var(--card);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
 @media(hover:hover){.upf-jump:hover{background:var(--bord);color:var(--cream)}}
 .upf-jump:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+@media(max-width:340px){.trio{grid-template-columns:1fr}}
+.trioc{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:68px;padding:9px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-decoration:none;gap:3px;font-variant-numeric:tabular-nums}
+.trioc.warn{border-color:var(--briq);background:var(--melb)}
+a.trioc:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
+@media(hover:hover){a.trioc:hover{border-color:var(--bord)}}
+.triol{font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.triov{font-family:"Poppins",system-ui,sans-serif;font-size:20px;font-weight:600;line-height:1.15}
+.triob{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 8px;border-radius:5px;font-family:"Poppins",system-ui,sans-serif;font-size:16px;font-weight:600;color:#fff}
+.triob.lt{color:#1a1a1a}
+.triob.vide{background:var(--line);color:var(--ink3);font-family:system-ui,sans-serif;font-size:12.5px;font-weight:500}
+.trios{font-size:12.5px;color:var(--ink2);line-height:1.3}
+.flags{margin:11px 0 0;font-size:14px;color:var(--ink2);line-height:1.55}
+.flags b{color:var(--ink);font-weight:600}
+.nutnote{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--accb);font-size:14px;line-height:1.5;color:var(--ink)}
+.ingraw{font-size:14px;line-height:1.6;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0 0 10px}
+.ecokv{margin:0 0 10px;font-size:14.5px;line-height:1.6;color:var(--ink2)}
+.ecokv div{padding:6px 0;border-top:1px solid var(--line)}
+.ecokv div:first-child{border-top:none;padding-top:0}
+.ecokv b{color:var(--ink);font-weight:600}
 .altupf{display:inline-block;font-size:12.5px;font-weight:600;color:var(--n1d)}
 .altupf.ok{color:var(--n3d)}
 .allerg{font-size:14px;line-height:1.55;background:var(--accb);border:1px solid var(--line);border-radius:6px;padding:11px 13px;margin:13px 0 0;color:var(--ink)}
@@ -252,8 +274,8 @@ details.plus .dc p:last-child{margin-bottom:0}
 .nutsep{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .ecolist{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .ecotag{font-size:13.5px;border:1px solid var(--line);border-radius:4px;padding:4px 9px;background:var(--bg);color:var(--ink)}
-.accr{font-size:17.5px;line-height:1.45;font-weight:500;margin:4px 0 14px;color:var(--ink);padding:10px 13px;background:var(--accb);border-radius:6px}
-body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[data-mode="rapide"] #res .b-prix,body[data-mode="rapide"] #res .completonly{display:none}
+.accr{font-size:16px;line-height:1.45;font-weight:500;margin:4px 0 0;color:var(--ink);padding:10px 13px;background:var(--accb);border-radius:6px}
+body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[data-mode="rapide"] #res .b-prix,body[data-mode="rapide"] #res .b-alt,body[data-mode="rapide"] #res .completonly{display:none}
 .b-pan2{padding:20px 20px 16px}
 .prixrow{display:flex;align-items:center;gap:10px;padding-bottom:4px}
 .prixrow label{font-size:15px;color:var(--ink2);white-space:nowrap}
@@ -377,11 +399,6 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 <h1><svg class="mk" viewBox="0 0 128 100" aria-hidden="true" focusable="false"><circle cx="40" cy="50" r="34" fill="#aa3125"></circle><rect x="54" y="18" width="64" height="64" rx="6" fill="none" stroke="#f7e6cf" stroke-width="6"></rect></svg><span>Ethiket</span></h1>
 <p class="devise">Un produit scanné, ce qu'on en sait et à quel point on le sait</p>
 <div class="band" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-<nav class="topnav" aria-label="Navigation">
-<a href="./" aria-current="page">Analyser un produit</a>
-<a href="filieres.html">Le travail agricole</a>
-<a href="incertitudes.html">Ce qu'Ethiket ne sait pas</a>
-</nav>
 </header>
 
 <div class="workspace">
@@ -430,7 +447,7 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 <label class="segl"><input type="radio" name="mode" value="rapide" checked><span>Vue rapide</span></label>
 <label class="segl"><input type="radio" name="mode" value="complet"><span>Tout afficher</span></label>
 </div>
-<p class="segh" id="segh">L'essentiel : ultra-transformation, nutrition, labels et alternatives (détails en déroulé).</p>
+<p class="segh" id="segh">En bref : scores, ultra-transformation, allergènes et alternatives (détails en déroulé).</p>
 <label class="enqs"><input type="checkbox" id="enqchk"><span class="enqsw" aria-hidden="true"></span><span class="enqst">Deviner avant de voir <span class="enqsh" id="enqh">Désactivé : la fiche du produit s'affiche tout de suite.</span></span></label>
 </div>
 </div>
@@ -463,7 +480,12 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 </div></details>
 </section>
 
-<p class="cr"><a href="filieres.html">Le travail agricole</a> &nbsp;·&nbsp; <a href="incertitudes.html">Ce qu'Ethiket ne sait pas</a> &nbsp;·&nbsp; <a href="https://github.com/frelardinois-byte/Ethiket/blob/main/CHARTE.md" target="_blank" rel="noopener noreferrer">Charte éditoriale</a> &nbsp;·&nbsp; <a href="https://github.com/frelardinois-byte/Ethiket/issues/new" target="_blank" rel="noopener noreferrer">Signaler une erreur</a><br>Données produits <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL, photos CC BY-SA) &nbsp;·&nbsp; Nutri-Score et NOVA par Open Food Facts &nbsp;·&nbsp; Fiches propres <a href="https://github.com/frelardinois-byte/Ethiket/blob/main/LICENCES.md" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> &nbsp;·&nbsp; <a href="https://github.com/frelardinois-byte/Ethiket" target="_blank" rel="noopener noreferrer">Code source AGPL v3</a></p>
+<nav class="subnav" aria-label="En savoir plus">
+<a href="filieres.html">Le travail agricole</a>
+<a href="incertitudes.html">Ce qu'Ethiket ne sait pas</a>
+</nav>
+
+<p class="cr" style="margin-top:8px"><a href="https://github.com/frelardinois-byte/Ethiket/blob/main/CHARTE.md" target="_blank" rel="noopener noreferrer">Charte éditoriale</a> &nbsp;·&nbsp; <a href="https://github.com/frelardinois-byte/Ethiket/issues/new" target="_blank" rel="noopener noreferrer">Signaler une erreur</a><br>Données produits <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL, photos CC BY-SA) &nbsp;·&nbsp; Nutri-Score et NOVA par Open Food Facts &nbsp;·&nbsp; Fiches propres <a href="https://github.com/frelardinois-byte/Ethiket/blob/main/LICENCES.md" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> &nbsp;·&nbsp; <a href="https://github.com/frelardinois-byte/Ethiket" target="_blank" rel="noopener noreferrer">Code source AGPL v3</a></p>
 
 </div>
 <script src="vendor/barcode-polyfill.js"></script>
