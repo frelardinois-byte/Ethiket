@@ -2,11 +2,14 @@
 import fs from "fs";
 import vm from "vm";
 
+const appSrc = fs.readFileSync("public/app.js", "utf8");
 const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + fs.readFileSync("public/enjeux.js", "utf8") + "\n"
   + fs.readFileSync("public/moteur.js", "utf8") + "\n"
-  + fs.readFileSync("public/app.js", "utf8").match(/function qteGrammes\(q\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, pied_fiche, dateAncienne, fiche, enjeuxPourCode})";
+  + appSrc.match(/function qteGrammes\(q\)\{[\s\S]*?\n\}/)[0] + "\n"
+  + appSrc.match(/function dedupAddTags\(rawTags\)\{[\s\S]*?\n\}/)[0] + "\n"
+  + appSrc.match(/function resumePhraseEnjeu\(txt\)\{[\s\S]*?\n\}/)[0]
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -84,6 +87,16 @@ check("fiche() inclut le rôle fabricant", fHtml.includes("À quoi cela sert au 
 check("enjeuxPourCode résout e420i via e420",
   g.enjeuxPourCode("e420i", { k: ["e420"] }).includes("Intestin"),
   g.enjeuxPourCode("e420i", { k: ["e420"] }).join(", "));
+
+// 6. Déduplication des sous-codes OFF et synthèse vue rapide
+const ded = g.dedupAddTags(["en:e322", "en:e322i", "en:e476", "en:e440", "en:e440i"]);
+check("dedupAddTags retire e322/e440 si sous-code présent",
+  ded.length === 3 && ded.includes("e322i") && ded.includes("e440i") && ded.includes("e476") && !ded.includes("e322"),
+  ded.join(", "));
+const phr = g.resumePhraseEnjeu("Première phrase courte. Deuxième phrase détaillée qui reste en vue complète.");
+check("resumePhraseEnjeu ne garde que la première phrase",
+  phr === "Première phrase courte.",
+  phr);
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);
