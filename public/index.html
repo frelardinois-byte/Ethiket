@@ -253,6 +253,7 @@ a.trioc:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 .garde li{margin-bottom:9px}
 .garde li:last-child{margin-bottom:0}
 body.has-limites #garde-limites{display:none}
+body[data-mode="rapide"].has-limites #methode{display:none}
 .cr{font-size:13.5px;color:var(--ink3);text-align:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);line-height:1.7}
 a{color:var(--lien)}
 .cr a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
@@ -287,6 +288,8 @@ details.plus .dc p:last-child{margin-bottom:0}
 .accr{font-size:16px;line-height:1.45;font-weight:500;margin:4px 0 0;color:var(--ink);padding:10px 13px;background:var(--accb);border-radius:6px}
 body[data-mode="rapide"] #res .fichw,body[data-mode="rapide"] #res .b-ori,body[data-mode="rapide"] #res .b-prix,body[data-mode="rapide"] #res .b-alt,body[data-mode="rapide"] #res .completonly{display:none}
 body[data-mode="complet"] #res .rapideonly{display:none}
+.nutportion{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13.5px;line-height:1.55;color:var(--ink2);font-variant-numeric:tabular-nums}
+.nutportion b{color:var(--ink);font-weight:600}
 .b-pan2{padding:20px 20px 16px}
 .prixrow{display:flex;align-items:center;gap:10px;padding-bottom:4px}
 .prixrow label{font-size:15px;color:var(--ink2);white-space:nowrap}
@@ -358,6 +361,9 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 .enjt{font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:3px 8px;color:var(--ink);font-style:normal}
 .ans{font-size:13.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 11px;margin:9px 0 0}
 .adx2{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border-radius:6px}
+.adc{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:500}
+.adc .pa{width:11px;height:11px;margin-top:0}
+.adx[aria-expanded="true"] .adc .pa{border-color:var(--cream)}
 .ade{font-size:12.5px;color:var(--ink3);font-style:italic;line-height:1.35}
 
 .pid{display:flex;gap:14px;align-items:flex-start;margin-bottom:13px}
@@ -458,7 +464,7 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 <label class="segl"><input type="radio" name="mode" value="rapide" checked><span>Vue rapide</span></label>
 <label class="segl"><input type="radio" name="mode" value="complet"><span>Tout afficher</span></label>
 </div>
-<p class="segh" id="segh">En bref : scores, ultra-transformation, allergènes et alternatives (détails en déroulé).</p>
+<p class="segh" id="segh">Vue rapide : scores, nutrition, additifs, labels et alternatives en bref.</p>
 <label class="enqs"><input type="checkbox" id="enqchk"><span class="enqsw" aria-hidden="true"></span><span class="enqst">Deviner avant de voir <span class="enqsh" id="enqh">Désactivé : la fiche du produit s'affiche tout de suite.</span></span></label>
 </div>
 </div>
