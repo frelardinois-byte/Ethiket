@@ -9,7 +9,7 @@ vm.runInNewContext(
   fs.readFileSync("public/groupes.js", "utf8") + "\n" +
   fs.readFileSync("public/labels.js", "utf8") + "\n" +
   fs.readFileSync("public/moteur.js", "utf8") + "\n" +
-  "this._out = { ADDITIFS, MARQUEURS, MELANGES, ENJEUX, ENJ_CODE, ENJ_VOC, ROLES, MARQUES, DOSSIERS, DOM, ST, LABELS_FICHES };",
+  "this._out = { ADDITIFS, MARQUEURS, MELANGES, ENJEUX, ENJ_CODE, ENJ_VOC, ROLES, MARQUES, DOSSIERS, VERTUEUX, DOM, ST, LABELS_FICHES };",
   ctx
 );
 
@@ -96,6 +96,10 @@ for (const [grp, list] of Object.entries(o.DOSSIERS)) {
 o.ADDITIFS.forEach(a => checkDate("ADDITIF:" + a.k[0], a.v));
 o.MARQUEURS.forEach(m => checkDate("MARQUEUR:" + m.k[0], m.v));
 o.MELANGES.forEach(m => checkDate("MELANGE:" + m.nom, m.v));
+o.LABELS_FICHES.forEach(l => checkDate("LABEL:" + l.nom, l.v));
+for (const [grp, list] of Object.entries(o.VERTUEUX)) {
+  list.forEach((x, idx) => checkDate(`VERTUEUX:${grp}#${idx}`, x.v));
+}
 check("dates de vérification par fiche valides (JJ.MM.AAAA)", badDates.length === 0, badDates.join(", "));
 if (alerts10m.length) {
   console.log("  alerte " + alerts10m.length + " fiche(s) à revérifier (>10 mois) : " + alerts10m.join(", "));

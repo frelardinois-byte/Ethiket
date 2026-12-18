@@ -5,7 +5,7 @@
 const LABELS_FICHES=[
 
 {tags:["en:organic","en:eu-organic","fr:ab-agriculture-biologique","fr:bio","en:fr-bio-01","en:be-bio-01","en:be-bio-02"],
-nom:"Agriculture biologique (Eurofeuille, AB)",niv:1,
+nom:"Agriculture biologique (Eurofeuille, AB)",niv:1,v:"17.12.2026",
 org:"Cadre public européen. Organismes certificateurs agréés par l'État et accrédités, avec au moins un contrôle par an. Le numéro du certificateur doit figurer sur l'emballage.",
 certifie:"Un mode de production : ni pesticides ni engrais de synthèse, OGM interdits, liste d'additifs très restreinte, règles d'élevage plus strictes sur l'accès au plein air et la densité. La mention bio exige au moins 95 % d'ingrédients agricoles certifiés.",
 certifiePas:"Rien sur les salaires ni les conditions de travail : le règlement européen n'évoque le social que dans ses considérants, sans aucune règle contraignante. Rien non plus sur le degré de transformation — un aliment ultra-transformé peut être bio — ni sur la qualité nutritionnelle, ni sur l'empreinte carbone ou la distance parcourue. Une exploitation peut être partiellement bio et partiellement conventionnelle.",
@@ -13,7 +13,7 @@ limites:"C'est, à l'inverse, le label le mieux étayé pour la biodiversité : 
 perimetre:"Le produit et l'opérateur qui le fabrique."},
 
 {tags:["en:demeter","en:biodynamic-agriculture"],
-nom:"Demeter (biodynamie)",niv:2,
+nom:"Demeter (biodynamie)",niv:2,v:"17.12.2026",
 org:"Association Demeter. La certification bio sous-jacente est contrôlée par un organisme tiers accrédité, mais la couche Demeter proprement dite relève d'un programme d'accréditation interne au mouvement. Le cahier des charges indique lui-même que la certification est en général privée, sans accréditation d'État.",
 certifie:"Le bio est un prérequis. S'y ajoutent les préparations biodynamiques, l'obligation d'avoir du bétail, des taux de chargement, au moins 80 % de l'alimentation animale produite sur la ferme, l'écornage interdit, et un plan de conversion de la totalité du domaine.",
 certifiePas:"Le label certifie l'application des préparations biodynamiques, pas leur effet : celles-ci relèvent d'une doctrine formulée en 1924. Rien sur le degré de transformation ni la qualité nutritionnelle. Le volet social existe mais fait l'objet d'un cahier des charges séparé.",
@@ -21,7 +21,7 @@ limites:"Classé parmi les meilleures démarches par une étude conjointe de Gre
 perimetre:"Le produit et l'exploitation entière, qui doit être convertie intégralement."},
 
 {tags:["fr:nature-et-progres"],
-nom:"Nature & Progrès",niv:2,
+nom:"Nature & Progrès",niv:2,v:"17.12.2026",
 org:"Association de producteurs et de consommateurs. Le contrôle se fait par système participatif de garantie : des visites menées par des pairs, et non par un organisme tiers accrédité. En Belgique, chaque producteur est visité en moyenne tous les deux à trois ans.",
 certifie:"En Belgique : producteurs intégralement bio, produits exempts de résidus de pesticides même accidentels, filières locales, lien direct avec le consommateur. En France, la charte bannit pesticides et engrais de synthèse et encourage polyculture, saisonnalité et fermes à taille humaine.",
 certifiePas:"La garantie ne repose pas sur un contrôle par tiers accrédité mais sur la participation des pairs. C'est un choix revendiqué, pas une faiblesse cachée, mais cela change la nature de la preuve. La charte évoque des prix équitables sans seuils chiffrés : ce n'est donc pas une garantie sociale vérifiable. En France, environ la moitié seulement des adhérents possède la certification bio européenne.",
@@ -29,7 +29,7 @@ limites:"Classé parmi les meilleures démarches par l'étude Greenpeace-WWF-BAS
 perimetre:"La démarche entière du producteur, au-delà de ses seuls produits."},
 
 {tags:["fr:haute-valeur-environnementale","en:high-environmental-value"],
-nom:"Haute Valeur Environnementale (HVE)",niv:1,
+nom:"Haute Valeur Environnementale (HVE)",niv:1,v:"17.12.2026",
 org:"Certification d'exploitation encadrée par l'État français, délivrée par des organismes certificateurs agréés. Référentiel révisé par décret du 18 novembre 2022, applicable depuis janvier 2023.",
 certifie:"Le respect d'un référentiel d'indicateurs sur quatre thèmes à l'échelle de l'exploitation : biodiversité, produits phytosanitaires, fertilisation, irrigation.",
 certifiePas:"Ce n'est pas du bio : les pesticides de synthèse restent autorisés. Rien sur le social, le bien-être animal, l'empreinte carbone, la qualité nutritionnelle ou le degré de transformation.",
@@ -37,7 +37,7 @@ limites:"C'est le label le plus critiqué de cette liste. Une évaluation comman
 perimetre:"L'exploitation entière. Un produit peut donc porter le logo sans qu'aucune garantie ne porte sur ce produit en particulier."},
 
 {tags:["en:without-pesticide-residues","fr:sans-residus-de-pesticides-collectif-nouveaux-champs","fr:zero-residu-de-pesticides"],
-nom:"Zéro Résidu de Pesticides",niv:1,
+nom:"Zéro Résidu de Pesticides",niv:1,v:"17.12.2026",
 org:"Label privé porté par le Collectif Nouveaux Champs depuis 2017. Audit du cahier des charges par un institut de contrôle, puis analyses par un laboratoire accrédité.",
 certifie:"Une obligation de résultat sur le produit fini : un seuil visé de 0,01 mg de pesticides par kilo de fruits ou légumes. Une liste de substances bannies, dont l'usage exclut la parcelle du label pendant un an.",
 certifiePas:"Ce n'est pas une obligation de moyens : les pesticides de synthèse restent autorisés pendant la culture, seule l'absence de résidus quantifiables sur le produit fini est visée. Rien sur les sols ni les pollinisateurs, rien sur le social, le carbone ou la transformation.",
@@ -45,7 +45,7 @@ limites:"L'association Générations futures reproche au label son manque de tra
 perimetre:"Le produit et la parcelle."},
 
 {tags:["fr:bleu-blanc-coeur","fr:bleu-blanc-c-ur"],
-nom:"Bleu-Blanc-Cœur",niv:2,
+nom:"Bleu-Blanc-Cœur",niv:2,v:"17.12.2026",
 org:"Association Bleu-Blanc-Cœur. L'organisme tiers chargé du contrôle et sa fréquence n'ont pas pu être établis avec certitude lors de notre vérification.",
 certifie:"Une filière fondée sur l'alimentation animale, notamment le lin, visant un meilleur profil en oméga 3 des produits animaux. C'est la seule démarche à avoir signé un accord collectif avec les ministères français de la Santé et de l'Agriculture.",
 certifiePas:"Ce n'est pas du bio : pesticides et engrais de synthèse ne sont pas exclus. Rien sur les salaires ni les conditions de travail, rien sur le degré de transformation. Le label porte sur un paramètre nutritionnel précis, le profil en acides gras, et non sur la qualité nutritionnelle globale du produit.",
@@ -53,7 +53,7 @@ limites:"L'étude Greenpeace-WWF-BASIC le décrit comme cohérent mais d'ampleur
 perimetre:"La filière, de l'alimentation animale au produit fini."},
 
 {tags:["en:fairtrade-international","en:fair-trade","en:max-havelaar","fr:commerce-equitable","en:fairtrade-belgium","en:fair-trade-organic"],
-nom:"Fairtrade / Max Havelaar",niv:1,
+nom:"Fairtrade / Max Havelaar",niv:1,v:"17.12.2026",
 org:"Contrôle par FLOCERT, organisme accrédité selon la norme ISO 17065. Audit initial, audit de confirmation après un an, puis renouvellement tous les trois ans.",
 certifie:"Un prix minimum payé au producteur pour la matière première certifiée, qui sert de filet de sécurité contre les fluctuations du marché ; si le cours mondial est plus élevé, c'est lui qui s'applique. Et une prime, versée en plus du prix, à l'organisation de producteurs, dont l'usage est décidé démocratiquement.",
 certifiePas:"Rien sur le reste de la gamme : la certification porte sur le produit, pas sur l'entreprise. Un industriel peut avoir une référence labellisée et aucun engagement sur tout le reste. Le prix minimum ne s'applique pas aux fleurs, au sucre, ni à certains thés et épices. Pour le cacao, le thé, les jus de fruits et le sucre, le système du bilan massique autorise le mélange avec des matières non certifiées : un produit portant le label ne contient donc pas forcément physiquement des ingrédients équitables. Le café, les bananes et les fleurs sont, eux, entièrement traçables. Aucune garantie bio.",
@@ -61,7 +61,7 @@ limites:"La prime est versée à l'organisation, pas à l'agriculteur individuel
 perimetre:"Le produit."},
 
 {tags:["en:world-fair-trade-organization","en:wfto"],
-nom:"WFTO (organisation mondiale du commerce équitable)",niv:2,
+nom:"WFTO (organisation mondiale du commerce équitable)",niv:2,v:"17.12.2026",
 org:"Système géré par l'organisation elle-même : auto-évaluation documentaire tous les deux ans, examen par les pairs, et audits externes tous les deux à six ans selon le risque. Pas de visites inopinées. L'organisation précise que le statut « garanti » n'équivaut pas à une certification.",
 certifie:"Une organisation, pas un produit : l'entreprise entière doit être orientée vers sa mission équitable. Prix négocié après évaluation des coûts incluant un revenu décent, préfinancement sur demande, contrats écrits, et au moins 50 % d'ingrédients de fournisseurs labellisés pour les produits composés.",
 certifiePas:"Pas de garantie produit par produit. C'est la différence structurelle avec Fairtrade, et elle joue dans les deux sens : la WFTO engage toute l'entreprise, donc pas de produit vitrine, mais ne garantit pas la composition d'un article donné. La prime peut être incluse dans le prix, sans gestion démocratique spécifique. Aucune garantie bio.",
@@ -69,7 +69,7 @@ limites:"Le système de garantie est en cours de remplacement.",
 perimetre:"L'organisation entière."},
 
 {tags:["en:fair-for-life"],
-nom:"Fair for Life",niv:2,
+nom:"Fair for Life",niv:2,v:"17.12.2026",
 org:"Le cahier des charges appartient à Ecocert, qui réalise aussi les audits : le propriétaire du référentiel et le certificateur sont donc le même acteur. Audits annuels sur un cycle de trois ans, avec audits surprises selon le risque.",
 certifie:"Un prix plancher négocié directement, une prime de 5 % des achats ramenable à 1 % en France, un préfinancement pouvant aller jusqu'à la moitié du contrat, et un engagement d'au moins trois ans.",
 certifiePas:"La certification bio n'est pas exigée, seulement encouragée. Le seuil d'apposition du logo est de 20 % d'ingrédients labellisés : un produit peut donc porter le logo alors que 80 % de ses ingrédients agricoles ne sont pas couverts. Rien sur la transformation ni la nutrition.",
@@ -77,7 +77,7 @@ limites:"",
 perimetre:"Le produit."},
 
 {tags:["fr:bio-equitable-en-france","fr:bio-equitable","fr:bio-solidaire","fr:equitable-en-france"],
-nom:"Bio Équitable en France",niv:2,
+nom:"Bio Équitable en France",niv:2,v:"17.12.2026",
 org:"Cahier des charges détenu par Ecocert et la coopérative TERO, qui réalisent aussi les audits. Audits externes annuels, avec audits surprises en cas de risque identifié.",
 certifie:"Du bio et de l'équitable, y compris en filières françaises : une prime d'au moins 1 % des achats, une convention de partenariat d'au moins trois ans, un préfinancement sur demande.",
 certifiePas:"Le seuil d'apposition du logo est de 50 % d'ingrédients équitables : la moitié peut rester hors garantie. La prime minimale de 1 % est faible en valeur absolue. Rien sur la transformation ni la nutrition.",
@@ -85,7 +85,7 @@ limites:"Classé parmi les meilleures démarches par l'étude Greenpeace-WWF-BAS
 perimetre:"Le produit et la filière, liés par une convention pluriannuelle."},
 
 {tags:["en:small-producers-symbol","en:spp"],
-nom:"Symbole des Producteurs Paysans",niv:2,
+nom:"Symbole des Producteurs Paysans",niv:2,v:"17.12.2026",
 org:"Label porté par les organisations de petits producteurs latino-américaines elles-mêmes. Nous n'avons pas pu vérifier l'organisme de contrôle ni la fréquence des audits.",
 certifie:"Nous préférons ne rien affirmer tant que le cahier des charges n'a pas été lu à la source. Ce label est reconnu par Bio Équitable en France, Fair for Life et la WFTO.",
 certifiePas:"Information non vérifiée à ce jour. Cette fiche sera complétée.",
@@ -93,7 +93,7 @@ limites:"",
 perimetre:"Non vérifié."},
 
 {tags:["fr:equitable-ecocert","en:ecocert","en:certified-by-ecocert"],
-nom:"Ecocert Équitable (référentiel ESR)",niv:2,
+nom:"Ecocert Équitable (référentiel ESR)",niv:2,v:"17.12.2026",
 org:"Ecocert, propriétaire du référentiel et certificateur. Fréquence des audits non établie lors de notre vérification.",
 certifie:"Une combinaison de bio, de commerce équitable et de responsabilité sociétale : prix rémunérateur, défense des petits producteurs, respect des écosystèmes. Le référentiel est ouvert aux pays de l'OCDE, avec des critères davantage solidaires qu'équitables.",
 certifiePas:"Nous n'avons pas pu lire le texte du référentiel : cette fiche reste volontairement en retrait.",
@@ -101,7 +101,7 @@ limites:"",
 perimetre:"Le produit."},
 
 {tags:["en:sustainable-seafood-msc","en:msc","en:marine-stewardship-council"],
-nom:"MSC — pêche durable",niv:1,
+nom:"MSC — pêche durable",niv:1,v:"17.12.2026",
 org:"Marine Stewardship Council, organisation non gouvernementale. Certification par organismes tiers, avec un score global minimal de 80 sur 100.",
 certifie:"Selon l'INRAE et l'Ifremer, le label garantit surtout une gestion visant à éviter la surpêche du stock ciblé.",
 certifiePas:"Aucun engin de pêche n'est interdit, à l'exception du poison et des explosifs : la drague, le chalut de fond et les dispositifs de concentration de poissons peuvent être certifiés, ce que la direction française du label reconnaît elle-même. L'effet sur les fonds marins et les captures accidentelles est peu documenté. Rien sur les conditions de travail à bord, les salaires, le carbone ou la transformation.",
@@ -109,7 +109,7 @@ limites:"Une étude parue dans PLoS ONE en 2020 a montré que les photos promoti
 perimetre:"La pêcherie, c'est-à-dire un stock, une flottille et une zone, plus la chaîne de traçabilité."},
 
 {tags:["en:responsible-aquaculture-asc","en:asc"],
-nom:"ASC — aquaculture responsable",niv:1,
+nom:"ASC — aquaculture responsable",niv:1,v:"17.12.2026",
 org:"Aquaculture Stewardship Council, certification par organismes tiers.",
 certifie:"Le respect de standards de ferme aquacole portant sur les intrants, les effluents, les maladies et l'usage de médicaments.",
 certifiePas:"Rien sur les salaires, le carbone, la nutrition ou la transformation. L'INRAE et l'Ifremer notent que, pour l'aquaculture, la littérature est limitée et les exigences sur les pratiques défavorables souvent peu ambitieuses.",
@@ -117,7 +117,7 @@ limites:"Une lettre ouverte de plus de quarante organisations, publiée en mai 2
 perimetre:"Le site de production et la chaîne de traçabilité."},
 
 {tags:["en:rainforest-alliance","en:utz-certified","en:rainforest-alliance-cocoa","en:rainforest-alliance-coffee","en:rainforest-alliance-tea"],
-nom:"Rainforest Alliance (et UTZ)",niv:1,
+nom:"Rainforest Alliance (et UTZ)",niv:1,v:"17.12.2026",
 org:"Organisation non gouvernementale Rainforest Alliance, qui a absorbé UTZ en 2018. Certification par organismes tiers.",
 certifie:"Le respect d'un standard d'exploitation portant sur les forêts, la biodiversité, le travail et les revenus, avec des primes versées par les acheteurs aux producteurs.",
 certifiePas:"Pas de prix minimum garanti : c'est la différence de fond avec Fairtrade, qui en impose un. Pour le cacao, le système du bilan massique signifie que le produit fini n'est pas garanti contenir du cacao certifié ; l'organisation l'écrit elle-même, les crédits pouvant être attribués à des fèves de producteurs non certifiés, parfois d'un autre pays.",
@@ -125,7 +125,7 @@ limites:"Une enquête du Washington Post publiée en 2019 avait établi que les 
 perimetre:"L'exploitation ou le groupe de producteurs, plus la chaîne de traçabilité. Jamais l'entreprise acheteuse."},
 
 {tags:["en:roundtable-on-sustainable-palm-oil","en:rspo","en:rspo-mass-balance","en:rspo-segregated","en:rspo-identity-preserved","en:rspo-book-and-claim","en:sustainable-palm-oil"],
-nom:"RSPO — huile de palme",niv:1,
+nom:"RSPO — huile de palme",niv:1,v:"17.12.2026",
 org:"Table ronde réunissant industriels, planteurs et organisations non gouvernementales. Certification par organismes tiers.",
 certifie:"Le respect de principes et critères sur les plantations certifiées.",
 certifiePas:"Tout dépend du modèle de chaîne, et c'est le point décisif. En modèle « book and claim », le produit ne contient aucune huile certifiée : l'entreprise achète des crédits. En « bilan massique », l'huile certifiée est mélangée à de l'huile qui ne l'est pas. Seuls les modèles « ségrégé » et « identité préservée » garantissent une huile physiquement certifiée. Rien sur les salaires, la nutrition ou la transformation.",
@@ -133,7 +133,7 @@ limites:"Une étude parue dans les comptes rendus de l'Académie des sciences am
 perimetre:"La plantation et le moulin, selon le modèle de chaîne retenu."},
 
 {tags:["en:fsc","en:fsc-mix","en:fsc-recycled"],
-nom:"FSC — gestion forestière",niv:1,
+nom:"FSC — gestion forestière",niv:1,v:"17.12.2026",
 org:"Forest Stewardship Council, certification par organismes tiers.",
 certifie:"La gestion forestière de la zone certifiée et la traçabilité du bois ou du papier. Ce label porte sur l'emballage, jamais sur son contenu alimentaire.",
 certifiePas:"Rien du produit alimentaire lui-même : ni sa composition, ni son origine agricole, ni ses conditions sociales de production.",
@@ -141,7 +141,7 @@ limites:"Greenpeace International a cessé son adhésion au FSC en mars 2018, in
 perimetre:"La forêt et la chaîne de traçabilité du matériau d'emballage."},
 
 {tags:["en:certified-b-corporation","en:b-corp"],
-nom:"B Corp",niv:2,
+nom:"B Corp",niv:2,v:"17.12.2026",
 org:"B Lab, organisation américaine qui détient le référentiel et délivre elle-même la certification : ce n'est pas un organisme tiers indépendant du standard. Nouvelles normes publiées en avril 2025, fondées sur sept thèmes d'impact, avec démonstration de progrès à trois et cinq ans.",
 certifie:"Une évaluation de l'entreprise : gouvernance, action climatique, droits humains, travail équitable, gestion environnementale, diversité, affaires publiques.",
 certifiePas:"Rien du produit : ni sa composition, ni son origine, ni son degré de transformation, ni sa qualité nutritionnelle.",
@@ -149,7 +149,7 @@ limites:"Un logo B Corp sur un produit peut ne concerner qu'une filiale et non l
 perimetre:"L'entreprise certifiée, qui peut être une filiale."},
 
 {tags:["en:pdo","fr:aop","fr:aoc","en:pgi","fr:igp","en:tsg","fr:stg"],
-nom:"AOP, AOC, IGP, STG — signes d'origine",niv:1,
+nom:"AOP, AOC, IGP, STG — signes d'origine",niv:1,v:"17.12.2026",
 org:"Signes officiels européens ou nationaux, cahiers des charges homologués, contrôle par organismes agréés.",
 certifie:"Un lien entre un produit et un territoire ou un savoir-faire. L'AOP exige que toutes les étapes se déroulent dans l'aire géographique. L'IGP n'en exige qu'une seule : elle ne garantit donc pas que la matière première vienne de la zone, et c'est la confusion la plus fréquente. La STG ne protège aucune origine, mais une recette traditionnelle.",
 certifiePas:"Rien sur les pesticides, les engrais, le bien-être animal, le carbone, les salaires, la qualité nutritionnelle ou le degré de transformation. Ce sont des signes d'origine, pas des garanties environnementales ou sociales.",
@@ -157,7 +157,7 @@ limites:"L'UFC-Que Choisir a vérifié huit appellations fromagères en 2021 et 
 perimetre:"Le produit et son aire géographique."},
 
 {tags:["fr:label-rouge"],
-nom:"Label Rouge",niv:1,
+nom:"Label Rouge",niv:1,v:"17.12.2026",
 org:"Label national français, cahier des charges homologué par arrêté interministériel sur proposition de l'INAO.",
 certifie:"Une qualité gustative et organoleptique supérieure à celle des produits courants comparables, établie par analyses sensorielles.",
 certifiePas:"Aucune origine géographique : un produit Label Rouge peut venir de n'importe où, y compris hors de l'Union européenne. Ce n'est pas du bio. Rien sur le carbone, les salaires, ni la qualité nutritionnelle au sens du profil nutritionnel.",
@@ -165,7 +165,7 @@ limites:"L'UFC-Que Choisir a vérifié quatre filières de viande en 2021 et en 
 perimetre:"Le produit et sa filière."},
 
 {tags:["en:free-range-eggs","en:made-with-free-range-eggs"],
-nom:"Œufs de poules élevées en plein air",niv:1,
+nom:"Œufs de poules élevées en plein air",niv:1,v:"17.12.2026",
 org:"Définition réglementaire européenne, règlement 589/2008. Le mode d'élevage est lisible sur la coquille : 0 pour le bio, 1 pour le plein air, 2 pour le sol, 3 pour la cage.",
 certifie:"Un accès continu aux parcours extérieurs pendant la journée, des parcours principalement couverts de végétation, une densité maximale de 2 500 poules par hectare, soit une poule pour quatre mètres carrés.",
 certifiePas:"Rien sur l'alimentation des poules, sauf en bio. Rien sur le devenir des poussins mâles, le transport ou l'abattage. Rien sur les salaires.",
@@ -173,7 +173,7 @@ limites:"Pour les autres espèces, porc ou bœuf notamment, il n'existe pas de d
 perimetre:"L'élevage."},
 
 {tags:["en:no-gmos","en:fed-without-gmos","fr:sans-ogm","en:eggs-from-animals-fed-without-gmos"],
-nom:"Sans OGM",niv:3,
+nom:"Sans OGM",niv:3,v:"17.12.2026",
 org:"Mention encadrée en France par le décret du 30 janvier 2012, mais sans équivalent européen harmonisé. Un produit fabriqué légalement dans un autre État membre peut porter la mention sans y être soumis.",
 certifie:"Pour les végétaux, au maximum 0,1 % d'OGM, de présence fortuite et techniquement inévitable. Pour les animaux, deux seuils coexistent selon la formule employée, 0,1 % ou 0,9 %, avec des durées minimales d'alimentation.",
 certifiePas:"Rien sur les pesticides, l'environnement, le social, la nutrition ou la transformation. Le décret interdit d'ailleurs expressément d'utiliser cette mention pour vanter des qualités gustatives, nutritionnelles, sanitaires ou environnementales.",
@@ -181,7 +181,7 @@ limites:"Sur un produit belge, la mention ne relève pas de ce décret français
 perimetre:"L'ingrédient concerné, ou le produit si cet ingrédient représente au moins 95 % du poids."},
 
 {tags:["en:no-palm-oil","en:palm-oil-free"],
-nom:"Sans huile de palme",niv:3,
+nom:"Sans huile de palme",niv:3,v:"17.12.2026",
 org:"Aucun cahier des charges certifié. Simple allégation du fabricant, soumise au droit général de l'information du consommateur.",
 certifie:"Rien de vérifié par un tiers.",
 certifiePas:"Attention à ne pas confondre deux choses différentes : la mention apposée par la marque, et le calcul automatique d'Open Food Facts, qui déduit la présence d'huile de palme en analysant la liste d'ingrédients et peut se tromper.",
@@ -189,7 +189,7 @@ limites:"L'absence d'huile de palme ne dit rien de l'huile qui la remplace, dont
 perimetre:"Le produit, selon la déclaration du fabricant."},
 
 {tags:["en:natural-product","en:100-natural","fr:naturel"],
-nom:"Naturel",niv:3,
+nom:"Naturel",niv:3,v:"17.12.2026",
 org:"Aucune définition réglementaire générale pour une denrée alimentaire. Simple allégation.",
 certifie:"Rien. Des usages encadrés existent pour des cas particuliers, comme les arômes naturels ou l'eau minérale naturelle, mais ils ne valident pas l'allégation globale.",
 certifiePas:"Rien sur le degré de transformation : un aliment ultra-transformé peut parfaitement se dire naturel.",
@@ -197,7 +197,7 @@ limites:"",
 perimetre:"Aucun."},
 
 {tags:["en:vegan","en:vegetarian","en:100-vegetable"],
-nom:"Végane et végétarien",niv:3,
+nom:"Végane et végétarien",niv:3,v:"17.12.2026",
 org:"Il n'existe pas de définition réglementaire européenne de ces mentions pour l'étiquetage alimentaire. Hors certification privée, ce sont des allégations du fabricant. Des certifications tierces réelles existent par ailleurs.",
 certifie:"Rien de vérifié par un tiers, sauf certification privée explicite.",
 certifiePas:"Lorsque cette information vient du calcul automatique d'Open Food Facts, ce n'est ni une certification ni une déclaration du fabricant : c'est une déduction faite à partir du texte de la liste d'ingrédients. La documentation officielle avertit que cette analyse peut être imparfaite selon les langues et que la reconnaissance optique des étiquettes comporte des erreurs. Elle ne dit rien des traces, du mode de production ni des auxiliaires technologiques non déclarés.",

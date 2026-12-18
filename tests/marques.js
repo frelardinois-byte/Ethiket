@@ -11,7 +11,9 @@ const cas=[["Kinder",null],["Kinder Bueno",null],["Prince de Bretagne",null],["H
 ["Lay's","PepsiCo"],["Delacre","Ferrero"],["Boni Selection","Colruyt Group"],["Alpro","Danone"],
 ["Magnum","The Magnum Ice Cream Company"],["Stimorol","Perfetti Van Melle"],
 ["Knorr","Unilever"],["Amora","Unilever"],["Coca-Cola","The Coca-Cola Company"],
-["Fanta","The Coca-Cola Company"],["Delhaize","Ahold Delhaize"],["Albert Heijn","Ahold Delhaize"]];
+["Fanta","The Coca-Cola Company"],["Delhaize","Ahold Delhaize"],["Albert Heijn","Ahold Delhaize"],
+["Heinz","The Kraft Heinz Company"],["Lindt","Lindt & Sprüngli"],["Carrefour Bio","Carrefour"],
+["Mulino Bianco","Barilla"],["Harrys","Barilla"],["Danone France","Danone"],["Delhaize Le Lion","Ahold Delhaize"]];
 let ko=0;
 for(const c of cas){
   const r=g.groupeDe({brands:c[0]}), got=r?r.e.g:null, ok=(got===c[1]);

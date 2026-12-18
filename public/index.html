@@ -27,7 +27,7 @@ p{margin:0 0 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active{transform:none}}
 
 header{padding:24px 0 18px;text-align:center}
-header h1{display:inline-flex;align-items:center;gap:11px;font-family:"Poppins",system-ui,sans-serif;font-weight:600;font-size:32px;letter-spacing:-.022em;background:var(--bord);color:var(--cream);padding:11px 22px 13px;border-radius:8px}
+header h1{display:inline-flex;align-items:center;gap:11px;font-family:"Poppins",system-ui,sans-serif;font-weight:600;font-size:32px;letter-spacing:-.022em;background:var(--bord);color:var(--cream);padding:11px 22px 13px;border-radius:8px;max-width:100%}
 header h1 .mk{width:42px;height:33px;flex:none;display:block}
 header p{color:var(--ink2);font-size:15px;margin:10px auto 0;max-width:34ch}
 header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--ink);max-width:32ch;line-height:1.45;margin-top:12px}
@@ -37,6 +37,9 @@ header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--i
 .band span:nth-child(2){background:var(--oliv)}
 .band span:nth-child(3){background:var(--briq)}
 .band span:nth-child(4){background:var(--orng)}
+.topnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:16px 0 0;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14.5px}
+.topnav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}
+.topnav a:hover{text-decoration:underline;text-underline-offset:3px}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:15px}
 .bscan{width:100%;min-height:50px;padding:14px 18px;border:none;border-radius:6px;background:var(--briq);color:var(--cream);font-size:17px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;letter-spacing:-.01em}
@@ -44,7 +47,7 @@ header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--i
 .brow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .brow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .brow3 .b2{min-width:0;white-space:nowrap;padding:11px 10px;min-height:44px}
-@media(max-width:460px){.brow3{grid-template-columns:1fr}}
+@media(max-width:540px){.brow3{grid-template-columns:1fr}.brow3 .b2{white-space:normal;line-height:1.3}}
 .searchres{margin-top:12px}
 .searchres:empty{display:none}
 .exrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
@@ -58,7 +61,8 @@ header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--i
 .segl input:focus-visible+span{outline:2px solid var(--orng);outline-offset:2px}
 @media(hover:hover){.segl input:not(:checked)+span:hover{background:var(--accb)}}
 .segh{margin:8px 3px 0;font-size:13.5px;color:var(--ink3);line-height:1.45}
-.enqs{display:flex;align-items:flex-start;gap:11px;margin:13px 2px 0;cursor:pointer}
+.enqs{display:flex;align-items:flex-start;gap:11px;margin:13px 2px 0;cursor:pointer;transition:opacity .15s}
+.enqs.desact{opacity:.68}
 .enqs input{position:absolute;opacity:0;width:0;height:0}
 .enqsw{flex:none;width:42px;height:25px;border-radius:13px;background:var(--line);position:relative;transition:background .15s;margin-top:2px}
 .enqsw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--card);transition:transform .15s}
@@ -99,6 +103,8 @@ input:focus,textarea:focus{outline:2px solid var(--orng);outline-offset:-1px}
 .st{font-size:14.5px;color:var(--ink2);margin:11px 0 0;display:none}
 .st.on{display:block}
 .st.bad{color:var(--n1d)}
+.stact{margin-top:9px}
+.stact[hidden]{display:none}
 
 .bloc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 18px 10px;margin-bottom:16px;overflow:hidden}
 .bloc h2{font-family:"Poppins",system-ui,sans-serif;font-size:17.5px;font-weight:600;margin:0 0 14px;padding:0 0 10px;background:transparent;color:var(--ink);border-bottom:1.5px solid var(--line);letter-spacing:-.01em}
@@ -175,6 +181,7 @@ input:focus,textarea:focus{outline:2px solid var(--orng);outline-offset:-1px}
 .garde ul{margin:0;padding-left:19px}
 .garde li{margin-bottom:9px}
 .garde li:last-child{margin-bottom:0}
+body.has-limites #garde-limites{display:none}
 .cr{font-size:13.5px;color:var(--ink3);text-align:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);line-height:1.7}
 a{color:var(--lien)}
 .cr a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
@@ -260,11 +267,11 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 .adhint{font-size:13px;padding-bottom:10px;margin:0}
 .addet:empty{display:none}
 .adp{position:relative;background:var(--accb);border:1px solid var(--line);border-radius:6px;padding:15px 17px 17px;margin:0 0 13px}
-.adclose{position:absolute;top:8px;right:8px;width:36px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink2);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.adclose{position:absolute;top:6px;right:6px;width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink2);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 @media(hover:hover){.adclose:hover{border-color:var(--bord);color:var(--ink)}}
 .adclose:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
-.adp h4{margin:0 0 5px;padding-right:40px;font-size:16px;font-weight:600}
-.adp h5{margin:14px 0 4px;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.adp h3{margin:0 0 5px;padding-right:48px;font-size:16px;font-weight:600}
+.adp h4{margin:14px 0 4px;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink3);font-weight:600}
 .adp p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink2)}
 .adp .adpf{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink3)}
 .adp .adpg{font-size:13.5px;color:var(--ink3);font-style:italic;margin:0 0 5px}
@@ -320,6 +327,10 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 <h1><svg class="mk" viewBox="0 0 128 100" aria-hidden="true" focusable="false"><circle cx="40" cy="50" r="34" fill="#aa3125"></circle><rect x="54" y="18" width="64" height="64" rx="6" fill="none" stroke="#f7e6cf" stroke-width="6"></rect></svg><span>Ethiket</span></h1>
 <p class="devise">Un produit scanné, ce qu'on en sait et à quel point on le sait</p>
 <div class="band" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<nav class="topnav" aria-label="Navigation">
+<a href="filieres.html">Le travail agricole</a>
+<a href="incertitudes.html">Ce qu'Ethiket ne sait pas</a>
+</nav>
 </header>
 
 <section class="panel">
@@ -352,6 +363,7 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 </div>
 </div>
 <p class="st" id="st" role="status" aria-live="polite"></p>
+<div class="brow stact" id="stact" hidden></div>
 </section>
 
 <div id="moderow">
@@ -360,7 +372,7 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 <label class="segl"><input type="radio" name="mode" value="complet"><span>Tout afficher</span></label>
 </div>
 <p class="segh" id="segh">L'essentiel seulement : repères nutritionnels, additifs et alternatives.</p>
-<label class="enqs"><input type="checkbox" id="enqchk"><span class="enqsw" aria-hidden="true"></span><span class="enqst">Mode enquête <span class="enqsh" id="enqh">Le résultat s'affiche directement après le scan.</span></span></label>
+<label class="enqs"><input type="checkbox" id="enqchk"><span class="enqsw" aria-hidden="true"></span><span class="enqst">Deviner avant de voir <span class="enqsh" id="enqh">Désactivé : la fiche du produit s'affiche tout de suite.</span></span></label>
 </div>
 <div id="panier"></div>
 <div id="res"></div>
@@ -370,7 +382,7 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 <p>Elle ne dit pas si un produit est bon ou mauvais. Elle montre ce qui est établi, ce qui est convergent, ce qui n'est qu'un signal, et d'où vient chaque affirmation.</p>
 <p>Elle couvre aussi le degré de transformation, 25 fiches de labels, les dossiers publics des groupes propriétaires et les mentions d'origine.</p>
 </div></details>
-<details class="plus"><summary>Trois limites qui valent pour tout ce qui s'affiche ici</summary><div class="dc">
+<details class="plus" id="garde-limites"><summary>Trois limites qui valent pour tout ce qui s'affiche ici</summary><div class="dc">
 <p><strong>La dose reste inconnue.</strong> Les fabricants n'ont pas à indiquer la quantité d'un additif. L'application signale une présence, jamais une quantité : elle ne peut donc pas mesurer une nocivité.</p>
 <p><strong>Les risques portent sur l'alimentation entière.</strong> Les chiffres cités mesurent la part d'aliments ultra-transformés dans un régime, sur plusieurs années, et non le danger d'un seul paquet.</p>
 <p><strong>Un niveau n'est pas une gravité.</strong> Les trois pastilles disent où en est la connaissance, pas à quel point un produit serait dangereux.</p>

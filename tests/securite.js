@@ -17,3 +17,4 @@ for(const c of cas){
   console.log((ok?"  ok   ":"  ECHEC")+" "+c[2].padEnd(16)+" -> "+r);
 }
 console.log(ko?("\n"+ko+" echec(s)"):"\nTous les cas passent.");
+if(ko)process.exit(1);

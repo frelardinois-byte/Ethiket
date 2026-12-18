@@ -6,10 +6,17 @@ if(window.BarcodeDetectionAPI&&BarcodeDetectionAPI.setZXingModuleOverrides){
 
 const FORMATS=["ean_13","ean_8","upc_a","upc_e"];
 const $=id=>document.getElementById(id);
-let stream=null,loop=null,scanTimer=null,busy=false,torchOn=false,reqId=0;
+let stream=null,loop=null,scanTimer=null,busy=false,torchOn=false,reqId=0,LAST_CODE=null;
 
-function say(t,bad){const e=$("st");e.textContent=t;e.className="st on"+(bad?" bad":"")}
-function clearSay(){$("st").className="st"}
+function say(t,bad,act){
+  const e=$("st");e.textContent=t;e.className="st on"+(bad?" bad":"");
+  const a=$("stact");
+  if(a){if(act){a.innerHTML=act;a.hidden=false}else{a.innerHTML="";a.hidden=true}}
+}
+function clearSay(){
+  $("st").className="st";
+  const a=$("stact");if(a){a.innerHTML="";a.hidden=true}
+}
 
 function majTorche(){
   const old=document.getElementById("torchrow");
@@ -46,6 +53,7 @@ async function startScan(){
   if(stream)return stopScan();
   $("mcode").classList.remove("on");$("ming").classList.remove("on");
   if($("msearch"))$("msearch").classList.remove("on");
+  majEnqContexte();
   if(!window.isSecureContext)return say("Le scan exige une connexion sécurisée en https.",true);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return say("Ce navigateur ne donne pas accès à la caméra. Utilise la saisie du code.",true);
   try{
@@ -108,12 +116,16 @@ async function lookup(code){
   ENQ_REP=null;
   const id=++reqId;
   const c=String(code||"").replace(/\D/g,"");
+  LAST_CODE=c;
   if(PROD_CACHE.has(c)){
     const p=PROD_CACHE.get(c);
     clearSay();
     rendreProduit(p);
     brancherProduit(p,id);
     return;
+  }
+  if(navigator.onLine===false){
+    return say("Appareil hors ligne : impossible de joindre Open Food Facts. Vérifie ta connexion, ou utilise « Saisir les ingrédients » qui fonctionne hors ligne.",true,'<button type="button" class="b2" id="retrycode">Réessayer</button>');
   }
   say("Recherche du produit "+c+"…");
   let p;
@@ -122,7 +134,7 @@ async function lookup(code){
     if(id!==reqId)return;
   }catch(e){
     if(id!==reqId)return;
-    return say("Impossible de joindre Open Food Facts (réseau lent ou absent). Vérifie ta connexion, ou utilise « Saisir les ingrédients » qui fonctionne hors ligne.",true);
+    return say("Impossible de joindre Open Food Facts (réseau lent ou absent). Vérifie ta connexion, ou utilise « Saisir les ingrédients » qui fonctionne hors ligne.",true,'<button type="button" class="b2" id="retrycode">Réessayer</button>');
   }
   if(id!==reqId)return;
   if(!p){
@@ -212,7 +224,7 @@ function panneauAdditif(code){
   const c=String(code).toLowerCase(),C=esc(c.toUpperCase());
   const close='<button type="button" class="adclose" aria-label="Fermer la fiche">&times;</button>';
   const a=ficheDeCode(c);
-  if(!a)return '<div class="adp">'+close+'<h4>'+C+'</h4><p>Cet additif n\'est pas encore documenté dans l\'application. '
+  if(!a)return '<div class="adp">'+close+'<h3>'+C+'</h3><p>Cet additif n\'est pas encore documenté dans l\'application. '
     +'Son numéro figure sur l\'étiquette, mais nous n\'avons pas de fiche à lui opposer : nous préférons le dire '
     +'plutôt que de laisser croire qu\'il n\'y a rien à en savoir.</p>'+pied_fiche()+'</div>';
   const n=NIV[a.niv],et=enjeuxPourCode(c,a);
@@ -221,19 +233,19 @@ function panneauAdditif(code){
   const grp=nomme?"":'<p class="adpg">Fiche de groupe : '+esc(a.nom)+"</p>";
   const role=(typeof ROLES!=="undefined"&&ROLES[a.k[0]])?ROLES[a.k[0]]:"";
   const anses=(typeof ANSES_INT!=="undefined")&&ANSES_INT.indexOf(c)>=0;
-  let h='<div class="adp">'+close+'<h4>'+C+(nomme?" &mdash; "+esc(a.nom):"")+"</h4>"+grp
-    +'<p class="adpf"><span class="pa pa-n'+a.niv+'"></span>'+n.t
+  let h='<div class="adp">'+close+'<h3>'+C+(nomme?" &mdash; "+esc(a.nom):"")+"</h3>"+grp
+    +'<p class="adpf"><span class="pa pa-n'+a.niv+'" aria-hidden="true"></span>'+n.t
     +(a.fam?" &middot; "+esc(a.fam).toLowerCase():"")+"</p>";
-  if(a.quoi)h+="<h5>Ce que c'est</h5><p>"+esc(a.quoi)+"</p>";
-  if(role)h+="<h5>À quoi cela sert au fabricant</h5><p>"+esc(role)+"</p>";
-  h+="<h5>Ce qui est en jeu</h5>";
+  if(a.quoi)h+="<h4>Ce que c'est</h4><p>"+esc(a.quoi)+"</p>";
+  if(role)h+="<h4>À quoi cela sert au fabricant</h4><p>"+esc(role)+"</p>";
+  h+="<h4>Ce qui est en jeu</h4>";
   if(et.length)h+='<p class="enjl">'+et.map(x=>'<span class="enjt">'+esc(x)+"</span>").join("")+"</p>";
   h+="<p>"+esc(ej&&ej.txt?ej.txt:(typeof ENJ_RIEN!=="undefined"?ENJ_RIEN:""))+"</p>";
   if(anses&&typeof ANSES_TXT!=="undefined")h+='<p class="ans">'+esc(ANSES_TXT)+"</p>";
-  if(a.assoc)h+="<h5>Ce qui est associé</h5><p>"+esc(a.assoc)+"</p>";
-  if(a.pourquoi)h+="<h5>Pourquoi ce niveau</h5><p>"+esc(a.pourquoi)+"</p>";
-  if(a.fin)h+="<h5>Qui a financé l'étude</h5><p>"+esc(a.fin)+"</p>";
-  if(a.cont)h+="<h5>Ce qui est contesté</h5><p>"+esc(a.cont)+"</p>";
+  if(a.assoc)h+="<h4>Ce qui est associé</h4><p>"+esc(a.assoc)+"</p>";
+  if(a.pourquoi)h+="<h4>Pourquoi ce niveau</h4><p>"+esc(a.pourquoi)+"</p>";
+  if(a.fin)h+="<h4>Qui a financé l'étude</h4><p>"+esc(a.fin)+"</p>";
+  if(a.cont)h+="<h4>Ce qui est contesté</h4><p>"+esc(a.cont)+"</p>";
   h+=pied_fiche(a);
   return h+"</div>";
 }
@@ -243,21 +255,21 @@ function panneauItem(o){
   const n=NIV[o.niv];
   const ej=enjeuxDe(o);
   const role=(typeof ROLES!=="undefined"&&o.k&&ROLES[o.k[0]])?ROLES[o.k[0]]:"";
-  let h='<div class="adp"><button type="button" class="adclose" aria-label="Fermer la fiche">&times;</button><h4>'+esc(o.nom)+"</h4>"
-    +'<p class="adpf"><span class="pa pa-n'+o.niv+'"></span>'+n.t
+  let h='<div class="adp"><button type="button" class="adclose" aria-label="Fermer la fiche">&times;</button><h3>'+esc(o.nom)+"</h3>"
+    +'<p class="adpf"><span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>'+n.t
     +(o.fam?" &middot; "+esc(o.fam).toLowerCase():"")+"</p>";
-  if(o.quoi)h+="<h5>Ce que c'est</h5><p>"+esc(o.quoi)+"</p>";
-  if(role)h+="<h5>À quoi cela sert au fabricant</h5><p>"+esc(role)+"</p>";
+  if(o.quoi)h+="<h4>Ce que c'est</h4><p>"+esc(o.quoi)+"</p>";
+  if(role)h+="<h4>À quoi cela sert au fabricant</h4><p>"+esc(role)+"</p>";
   if(ej){
-    h+="<h5>Ce qui est en jeu</h5>";
+    h+="<h4>Ce qui est en jeu</h4>";
     if(ej.enj.length)h+='<p class="enjl">'+ej.enj.map(x=>'<span class="enjt">'+esc(x)+"</span>").join("")+"</p>";
     if(ej.txt)h+="<p>"+esc(ej.txt)+"</p>";
     if(ej.anses&&typeof ANSES_TXT!=="undefined")h+='<p class="ans">'+esc(ANSES_TXT)+"</p>";
   }
-  if(o.assoc)h+="<h5>Ce qui est associé</h5><p>"+esc(o.assoc)+"</p>";
-  if(o.pourquoi)h+="<h5>Pourquoi ce niveau</h5><p>"+esc(o.pourquoi)+"</p>";
-  if(o.fin)h+="<h5>Qui a financé l'étude</h5><p>"+esc(o.fin)+"</p>";
-  if(o.cont)h+="<h5>Ce qui est contesté</h5><p>"+esc(o.cont)+"</p>";
+  if(o.assoc)h+="<h4>Ce qui est associé</h4><p>"+esc(o.assoc)+"</p>";
+  if(o.pourquoi)h+="<h4>Pourquoi ce niveau</h4><p>"+esc(o.pourquoi)+"</p>";
+  if(o.fin)h+="<h4>Qui a financé l'étude</h4><p>"+esc(o.fin)+"</p>";
+  if(o.cont)h+="<h4>Ce qui est contesté</h4><p>"+esc(o.cont)+"</p>";
   h+=pied_fiche(o);
   return h+"</div>";
 }
@@ -273,7 +285,7 @@ function num(v){return String(Math.round(v*100)/100).replace(".",",")}
 function jauge(v,s){
   if(v==null||isNaN(v)||!s)return "";
   const[a,b,m]=s,pa=100*a/m,pb=100*b/m,pos=Math.min(100,Math.max(0,100*v/m));
-  return '<div class="barw"><div class="bar" style="background:linear-gradient(90deg,#2e7d4f 0 '+pa+'%,#c77a2b '+pa+'% '+pb+'%,#b23a2b '+pb+'% 100%)">'
+  return '<div class="barw" aria-hidden="true"><div class="bar" style="background:linear-gradient(90deg,#2e7d4f 0 '+pa+'%,#c77a2b '+pa+'% '+pb+'%,#b23a2b '+pb+'% 100%)">'
     +'<span class="cur" style="left:calc('+pos+'% - 2px)"></span></div>'
     +'<div class="ech"><span style="left:'+pa+'%">'+num(a)+'</span><span style="left:'+pb+'%">'+num(b)+'</span></div></div>';
 }
@@ -298,7 +310,7 @@ function blocNutrition(p){
         nAdd=(p.additives_tags||[]).length;
   let h='<section class="bloc b-nut"><h2>Repères nutritionnels</h2>';
   h+='<div class="nsrow">';
-  if(NSCOL[ns])h+='<div class="nsb'+(ns==="c"?" c":"")+'" style="background:'+NSCOL[ns]+'">'+ns.toUpperCase()+"</div>";
+  if(NSCOL[ns])h+='<div class="nsb'+(/^[bcd]$/.test(ns)?" c":"")+'" style="background:'+NSCOL[ns]+'">'+ns.toUpperCase()+"</div>";
   else h+='<div class="nsb x">non<br>calculé</div>';
   h+='<div class="nsl"><b>Nutri-Score</b><span>'+(NSNOTE[ns]||"données nutritionnelles incomplètes dans la base")+"</span></div></div>";
   const lignes=[
@@ -313,11 +325,11 @@ function blocNutrition(p){
   let aucune=true;
   for(const [nom,val,unite,niv,seuil] of lignes){
     if(val!=null)aucune=false;
-    h+='<div class="nut"><div class="nutop"><span class="nd d-'+(niv||"neutre")+'"></span><span class="nn">'+nom+'</span><span class="nv">'+fmt(val,unite)+'</span><span class="nq">'+(niv?MOT[niv]:"")+"</span></div>"+jauge(val,seuil)+"</div>";
+    h+='<div class="nut"><div class="nutop"><span class="nd d-'+(niv||"neutre")+'" aria-hidden="true"></span><span class="nn">'+nom+'</span><span class="nv">'+fmt(val,unite)+'</span><span class="nq">'+(niv?MOT[niv]:"")+"</span></div>"+jauge(val,seuil)+"</div>";
   }
   if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
   else h+='<p class="muted" style="padding:10px 0 0">Valeurs pour '+u+'.</p>'+plus("D'où viennent ces seuils","<p>Les niveaux faible, moyen et élevé suivent les seuils officiels de l'agence britannique de sécurité alimentaire, la référence utilisée par les étiquetages en feu tricolore. Les deux chiffres sous chaque barre sont ces seuils.</p><p>Pour les boissons ils sont deux fois plus bas, et l'application les adapte automatiquement.</p><p>Les calories n'ont pas de jauge : aucun seuil officiel n'existe pour 100 g, tout dépendant de la portion et du reste de la journée.</p>");
-  h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+" déclaré"+(nAdd>1?"s":"")+'</span></div><div class="kp"><b>'+(p.nova_group||"?")+'</b><span>groupe NOVA</span></div></div>';
+  h+='<div class="kpi"><div class="kp"><b>'+nAdd+"</b><span>additif"+(nAdd>1?"s":"")+' (Open Food Facts)</span></div><div class="kp"><b>'+(p.nova_group||"?")+'</b><span>groupe NOVA</span></div></div>';
   const la=listeAdditifs(p);
   if(la)h+='<div class="adl">'+la+'</div><div class="addet" id="addet" aria-live="polite"></div>'
     +'<p class="muted adhint">Touche un additif pour savoir ce que c\'est, pourquoi il est là et ce qui est en jeu.</p>';
@@ -467,10 +479,10 @@ async function alternatives(p){
   };
   pushCat(p.compared_to_category);
   for(const c of brut){pushCat(c);if(essais.length>=3)break}
-  if(!essais.length)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La catégorie précise de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents fiables sans risquer de mélanger des aliments sans rapport.</p></section>';
+  if(!essais.length)return '<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">La catégorie précise de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents fiables sans risquer de mélanger des aliments sans rapport.</p></section>';
   const ns=ORDRE[(p.nutriscore_grade||"").toLowerCase()]||0;
-  if(!ns)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit n\'a pas de Nutri-Score calculé : il n\'y a rien à comparer.</p></section>';
-  if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux noté à chercher.</p></section>';
+  if(!ns)return '<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">Ce produit n\'a pas de Nutri-Score calculé : il n\'y a rien à comparer.</p></section>';
+  if(ns===1)return '<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">Ce produit est déjà classé A. Aucun équivalent mieux classé à chercher.</p></section>';
   const mieux=["a","b","c","d","e"].slice(0,ns-1).join("|");
   let lot=[],erreur="";
   const rangPays=x=>{
@@ -504,30 +516,32 @@ async function alternatives(p){
       .slice(0,3);
     if(lot.length)break;
   }
-  let h='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2>';
+  let h='<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2>';
   if(!lot.length){
     if(erreur){
       h+='<p class="muted">Open Food Facts n\'a pas répondu ('+esc(erreur)+'). Leur moteur de recherche limite parfois les requêtes rapides.</p>'
         +'<div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div>';
     }else{
-      h+='<p class="muted">Aucun produit mieux noté n\'a été trouvé dans ce sous-rayon précis. Les produits de ce type ont souvent des Nutri-Scores proches, ou la base est incomplète.</p>';
+      h+='<p class="muted">Aucun produit mieux classé n\'a été trouvé dans ce sous-rayon précis. Les produits de ce type ont souvent des Nutri-Scores proches, ou la base est incomplète.</p>';
     }
     return h+"</section>";
   }
   h+='<p class="muted">Même sous-rayon, meilleur Nutri-Score (produits vendus en Belgique en priorité). Touche un produit pour ouvrir sa fiche complète.</p>';
   for(const x of lot){
     const nom=x.product_name_fr||x.product_name||"Produit sans nom",
-          na=x.additives_n==null?null:x.additives_n;
+          na=x.additives_n==null?null:x.additives_n,
+          g=String(x.nutriscore_grade||"").toLowerCase();
     const imgs=[];
     if(x.image_front_small_url&&/^https:\/\//i.test(x.image_front_small_url))imgs.push(x.image_front_small_url);
     if(x.image_front_url&&/^https:\/\//i.test(x.image_front_url)&&imgs.indexOf(x.image_front_url)<0)imgs.push(x.image_front_url);
     const im=imgs.length
       ? '<img class="altim" src="'+esc(imgs[0])+'" data-fallbacks="'+esc(JSON.stringify(imgs.slice(1)))+'" alt="" loading="lazy">'
-      : '<span class="altim vide"></span>';
+      : '<span class="altim vide" aria-hidden="true"></span>';
     const corps=im+'<span class="altn">'+esc(nom)
      +(x.brands?' <span class="altb">'+esc(String(x.brands).split(",")[0])+"</span>":"")
      +(na!==null?'<span class="altb"> &middot; '+na+" additif"+(na>1?"s":"")+"</span>":"")
-     +'</span><span class="altg" style="background:'+(NSCOL[x.nutriscore_grade]||"var(--line)")+(x.nutriscore_grade==="c"?";color:#1a1a1a":"")+'">'+x.nutriscore_grade.toUpperCase()+"</span>";
+     +(x.nova_group?'<span class="altb"> &middot; NOVA '+esc(String(x.nova_group))+"</span>":"")
+     +'</span><span class="altg" style="background:'+(NSCOL[g]||"var(--line)")+(/^[bcd]$/.test(g)?";color:#1a1a1a":"")+'">'+g.toUpperCase()+"</span>";
     if(x.code)h+='<div class="altrow"><button type="button" class="altl altbtn" data-code="'+esc(x.code)+'">'+corps+'<span class="altgo" aria-hidden="true">&rsaquo;</span></button>'
       +(p.code?'<button type="button" class="altcmp" data-code="'+esc(x.code)+'">Comparer</button>':"")+'</div>';
     else h+='<div class="altl">'+corps+"</div>";
@@ -546,6 +560,10 @@ async function searchProduit(raw){
   let d=null;
   try{const mem=sessionStorage.getItem(cle);if(mem)d=JSON.parse(mem)}catch(e){}
   if(!d){
+    if(navigator.onLine===false){
+      z.innerHTML='<p class="muted">Appareil hors ligne : impossible de lancer une recherche dans Open Food Facts.</p><div class="brow"><button type="button" class="b2" id="retrysearch">Réessayer</button></div>';
+      return;
+    }
     try{
       const r=await fetchT("https://world.openfoodfacts.org/api/v2/search?search_terms="+encodeURIComponent(q)
         +"&fields=code,product_name,product_name_fr,brands,quantity,nutriscore_grade,countries_tags,image_front_small_url,image_front_url&page_size=16",15000);
@@ -555,7 +573,7 @@ async function searchProduit(raw){
       try{sessionStorage.setItem(cle,JSON.stringify(d))}catch(e){}
     }catch(e){
       if(id!==reqId)return;
-      z.innerHTML='<p class="muted">Open Food Facts n\'a pas répondu ('+esc(e&&e.message==="delai depasse"?"délai dépassé":"réseau indisponible")+'). Tu peux réessayer ou saisir le code-barres directement.</p>';
+      z.innerHTML='<p class="muted">Open Food Facts n\'a pas répondu ('+esc(e&&e.message==="delai depasse"?"délai dépassé":"réseau indisponible")+'). Tu peux réessayer ou saisir le code-barres directement.</p><div class="brow"><button type="button" class="b2" id="retrysearch">Réessayer</button></div>';
       return;
     }
   }
@@ -584,9 +602,9 @@ async function searchProduit(raw){
     if(x.image_front_url&&/^https:\/\//i.test(x.image_front_url)&&imgs.indexOf(x.image_front_url)<0)imgs.push(x.image_front_url);
     const im=imgs.length
       ? '<img class="altim" src="'+esc(imgs[0])+'" data-fallbacks="'+esc(JSON.stringify(imgs.slice(1)))+'" alt="" loading="lazy">'
-      : '<span class="altim vide"></span>';
+      : '<span class="altim vide" aria-hidden="true"></span>';
     const badge=NSCOL[ns]
-      ? '<span class="altg" style="background:'+NSCOL[ns]+(ns==="c"?";color:#1a1a1a":"")+'">'+ns.toUpperCase()+"</span>"
+      ? '<span class="altg" style="background:'+NSCOL[ns]+(/^[bcd]$/.test(ns)?";color:#1a1a1a":"")+'">'+ns.toUpperCase()+"</span>"
       : "";
     h+='<button type="button" class="altl altbtn" data-code="'+esc(x.code)+'">'
       +im+'<span class="altn">'+esc(nom)+(mk?' <span class="altb">'+esc(mk)+"</span>":"")+"</span>"
@@ -668,7 +686,7 @@ function blocEthique(p){
   const fl=blocLabels(p);
   let h='<section class="bloc b-eco"><h2>Labels et environnement</h2>';
   if(ECOCOL[eco]){
-    h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(eco==="c"?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F. Ce n\'est pas le Nutri-Score : il porte sur l\'empreinte du produit, pas sur ce qu\'il fait à ton corps, et les deux peuvent diverger complètement. Il n\'est pas officiel : Open Food Facts le calcule à partir d\'analyses de cycle de vie.</span></div></div>';
+    h+='<div class="eco"><div class="ecb" style="background:'+ECOCOL[eco]+(/^[bcd]$/.test(eco)?";color:#1a1a1a":"")+'">'+eco.toUpperCase().replace("-PLUS","+")+'</div><div class="nsl"><b>Green-Score</b><span>impact environnemental estimé, de A+ à F. Ce n\'est pas le Nutri-Score : il porte sur l\'empreinte du produit, pas sur ce qu\'il fait à ton corps, et les deux peuvent diverger complètement. Il n\'est pas officiel : Open Food Facts le calcule à partir d\'analyses de cycle de vie.</span></div></div>';
   }
   if(!fl&&!ECOCOL[eco])h+='<p class="muted">Ce produit ne revendique aucun label, et son empreinte environnementale n\'est pas estimée dans la base. Cela ne dit rien de sa qualité : un label se demande et se paie, et beaucoup de producteurs n\'en font pas la démarche.</p>';
   if(palme)h+='<p class="muted">'+palme+". L'huile de palme non certifiée est l'un des principaux moteurs de la déforestation.</p>";
@@ -677,7 +695,7 @@ function blocEthique(p){
   return h+"</section>";
 }
 
-const LEGENDE='<div class="leg"><div class="lg"><span class="pa pa-n1"></span><span><b>Établi</b> — reconnu par une autorité publique, mécanisme identifié</span></div><div class="lg"><span class="pa pa-n2"></span><span><b>Convergent</b> — plusieurs types de preuves concordent</span></div><div class="lg"><span class="pa pa-n3"></span><span><b>Signal à confirmer</b> — une seule étude, ou données précliniques</span></div></div>';
+const LEGENDE='<div class="leg"><div class="lg"><span class="pa pa-n1" aria-hidden="true"></span><span><b>Établi</b> — reconnu par une autorité publique, mécanisme identifié</span></div><div class="lg"><span class="pa pa-n2" aria-hidden="true"></span><span><b>Convergent</b> — plusieurs types de preuves concordent</span></div><div class="lg"><span class="pa pa-n3" aria-hidden="true"></span><span><b>Signal à confirmer</b> — une seule étude, ou données précliniques</span></div></div>';
 
 const NSNOTE={a:"meilleure qualité nutritionnelle",b:"bonne qualité nutritionnelle",c:"qualité nutritionnelle moyenne",d:"qualité nutritionnelle médiocre",e:"qualité nutritionnelle la plus faible"};
 const LABELS=[
@@ -775,7 +793,7 @@ function blocEntreprise(p){
   if(v.length){
     h+="<h3>Engagements vérifiés par un tiers</h3>";
     h+=v.map(x=>'<article class="dos dosv"><p class="dost">'+esc(x.t)+"</p>"
-      +'<p class="dosm">'+esc(x.d)+"</p><p>"+esc(x.q)+"</p>"
+      +'<p class="dosm">'+esc(x.d)+(x.v?" &middot; vérifié le "+esc(x.v)+(dateAncienne(x.v)?" (vérification ancienne)":""):"")+"</p><p>"+esc(x.q)+"</p>"
       +'<p class="dosr"><b>Ce que cela ne dit pas.</b> '+esc(x.r)+"</p>"
       +'<p class="dossrc">Source : <a href="'+esc(x.u)+'" rel="noopener">'+esc(x.s)+"</a></p></article>").join("");
   }
@@ -792,62 +810,78 @@ function blocEntreprise(p){
   return h+"</section>";
 }
 
-/* ---- Mode enquête ---- */
+/* ---- Deviner avant de voir ---- */
 let ENQ_REP=null;
 function enqActif(){
   try{return localStorage.getItem("ethiket-enquete")==="1"}catch(e){return false}
 }
+function majEnqContexte(){
+  const lbl=document.querySelector("#moderow .enqs"),h=document.getElementById("enqh"),ingOn=$("ming")&&$("ming").classList.contains("on");
+  if(lbl)lbl.classList.toggle("desact",Boolean(ingOn));
+  if(!h)return;
+  if(ingOn)h.textContent="Sans effet sur la saisie manuelle d'ingrédients : s'applique au scan et à la recherche de produits.";
+  else h.textContent=enqActif()?"Activé : 3 questions sur ton intuition avant d'afficher la fiche."
+                               :"Désactivé : la fiche du produit s'affiche tout de suite.";
+}
 function enqBasculer(v){
   try{localStorage.setItem("ethiket-enquete",v?"1":"0")}catch(e){}
-  const h=document.getElementById("enqh");
-  if(h)h.textContent=v?"À chaque scan, trois questions avant d'afficher le résultat."
-                     :"Le résultat s'affiche directement après le scan.";
+  majEnqContexte();
+}
+function enqNbAdd(p){
+  const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
+  const tags=(p.additives_tags||[]).length;
+  const txtAdd=sansIng?0:analyse(texteIng(p)).add.length;
+  if(sansIng&&tags===0)return null;
+  return Math.max(tags,txtAdd);
 }
 const ENQ_Q=[
  {id:"nova",t:"Ce produit est-il ultra-transformé ?",
   o:[["oui","Oui"],["non","Non"]],
-  vrai:p=>Number(p.nova_group)===4?"oui":"non",
-  dire:p=>Number(p.nova_group)===4?"Oui, groupe NOVA 4.":(p.nova_group?"Non, groupe NOVA "+p.nova_group+".":"La base ne donne pas son groupe NOVA.")},
- {id:"add",t:"Combien d'additifs y sont déclarés ?",
+  vrai:p=>p.nova_group?(Number(p.nova_group)===4?"oui":"non"):"",
+  dire:p=>Number(p.nova_group)===4?"Oui, groupe NOVA 4.":(p.nova_group?"Non, groupe NOVA "+p.nova_group+".":"Groupe NOVA absent dans Open Food Facts : impossible à vérifier.")},
+ {id:"add",t:"Combien d'additifs contient-il ?",
   o:[["0","Aucun"],["1","Un à trois"],["3","Plus de trois"]],
-  vrai:p=>{const n=(p.additives_tags||[]).length;return n===0?"0":(n<=3?"1":"3")},
-  dire:p=>{const n=(p.additives_tags||[]).length;return n===0?"Aucun additif déclaré.":n+(n>1?" additifs déclarés.":" additif déclaré.")}},
+  vrai:p=>{const n=enqNbAdd(p);return n===null?"":(n===0?"0":(n<=3?"1":"3"))},
+  dire:p=>{const n=enqNbAdd(p);return n===null?"Liste d'ingrédients absente dans Open Food Facts : impossible de compter les additifs.":(n===0?"Aucun additif déclaré ni repéré.":n+(n>1?" additifs repérés ou déclarés.":" additif repéré ou déclaré."))}},
  {id:"ns",t:"Quel Nutri-Score lui donnerais-tu ?",
   o:[["ab","A ou B"],["c","C"],["de","D ou E"]],
   vrai:p=>{const g=(p.nutriscore_grade||"").toLowerCase();return "ab".indexOf(g)>=0&&g?"ab":(g==="c"?"c":(g?"de":""))},
-  dire:p=>{const g=(p.nutriscore_grade||"").toUpperCase();return g?"Nutri-Score "+g+".":"La base ne donne pas son Nutri-Score."}}
+  dire:p=>{const g=(p.nutriscore_grade||"").toUpperCase();return g?"Nutri-Score "+g+".":"Nutri-Score absent dans Open Food Facts : impossible à vérifier."}}
 ];
 function blocEnquete(p){
   const nom=p.product_name_fr||p.product_name||"Ce produit";
-  let h='<section class="bloc b-enq"><h2>Avant de regarder</h2>'
+  let h='<section class="bloc b-enq"><h2>Deviner avant de voir</h2>'
     +idProduit(p,nom,[p.brands,p.quantity].filter(Boolean).join(" · "))
-    +"<p>Réponds d'abord. Le résultat s'affiche ensuite, et tu verras où ton intuition t'a mené.</p>";
+    +"<p>Regarde l'emballage et réponds selon ton intuition. On compare ensuite avec les données de la fiche.</p>";
   ENQ_Q.forEach((q,i)=>{
     h+='<div class="enqq"><p class="enqt">'+(i+1)+". "+esc(q.t)+"</p><div class=\"enqo\">"
       +q.o.map(([v,l])=>'<label class="enql"><input type="radio" name="enq-'+q.id+'" value="'+v
         +'"><span>'+esc(l)+"</span></label>").join("")+"</div></div>";
   });
-  h+='<p class="cta"><button type="button" id="enqgo" class="b1">Voir le résultat</button></p>'
-    +'<p class="muted" id="enqerr" hidden>Réponds aux trois questions avant de continuer.</p>'
+  h+='<p class="cta"><button type="button" id="enqgo" class="b1">Comparer avec la fiche</button></p>'
+    +'<div class="brow"><button type="button" id="enqskip" class="b2 bsec" style="flex:1">Passer et voir la fiche directement</button></div>'
+    +'<p class="muted" id="enqerr" hidden>Réponds aux trois questions avant de comparer, ou touche « Passer ».</p>'
     +"</section>";
   return h;
 }
 function blocEnqueteBilan(p){
-  if(!ENQ_REP)return "";
-  let just=0;
+  if(!ENQ_REP||ENQ_REP==="skip")return "";
+  let just=0,connues=0;
   const lignes=ENQ_Q.map(q=>{
     const d=ENQ_REP[q.id],v=q.vrai(p),ok=(v!==""&&d===v);
-    if(ok)just++;
+    if(v!==""){connues++;if(ok)just++}
     const lbl=(q.o.find(x=>x[0]===d)||["",""])[1];
     return '<div class="enqb'+(ok?" ok":"")+'"><p class="enqt">'+esc(q.t)+"</p>"
-      +'<p class="muted">Ta réponse : '+esc(lbl)+"</p><p>"+esc(q.dire(p))+"</p></div>";
+      +'<p class="muted">Ton intuition : '+esc(lbl)+"</p><p>"+esc(q.dire(p))+"</p></div>";
   }).join("");
-  const mot = just===3
-    ? "Les trois fois, ton intuition a vu juste. La question utile devient alors : sur quoi s'appuyait-elle, et marcherait-elle encore sur un produit conçu pour tromper l'œil ?"
-    : (just===0
-      ? "Les trois fois, l'écart est net. Reviens sur l'emballage : qu'est-ce qui t'a orienté ? La couleur, un mot, une marque connue, le prix ?"
-      : "Là où l'écart apparaît, cherche ce qui t'a orienté : la couleur de l'emballage, une mention mise en avant, une marque familière. C'est l'écart qui instruit, pas le reste.");
-  return '<section class="bloc b-enq"><h2>Ton intuition, et ce que dit la base</h2>'+lignes
+  const mot = connues===0
+    ? "La base ne contient pas assez de données sur ce produit pour comparer avec ton intuition."
+    : (just===connues
+      ? "Ton intuition a visé juste sur "+(connues===3?"les trois points":"les "+connues+" points vérifiables")+". Qu'est-ce qui, sur l'emballage, t'a mis sur la bonne piste ?"
+      : (just===0
+        ? "L'écart est net entre ton intuition et les données disponibles. Reviens sur l'emballage : qu'est-ce qui t'a orienté (couleur, promesse en façade, marque familière) ?"
+        : "Là où ton intuition diffère de la fiche, regarde ce qui sur l'emballage t'a orienté : couleur, mention mise en avant ou marque familière."));
+  return '<section class="bloc b-enq"><h2>Ton intuition face à la fiche</h2>'+lignes
     +"<p>"+esc(mot)+"</p></section>";
 }
 
@@ -889,6 +923,8 @@ function rendreProduit(p){
       ENQ_REP=r;
       rendreProduit(p);brancherProduit(p,reqId);
     });
+    const sk=document.getElementById("enqskip");
+    if(sk)sk.addEventListener("click",()=>{ENQ_REP="skip";rendreProduit(p);brancherProduit(p,reqId)});
     return;
   }
   const nom=p.product_name_fr||p.product_name||"Produit sans nom",
@@ -918,7 +954,7 @@ function rendreProduit(p){
     r.mel.forEach((m,j)=>{h+=fiche(m,"m"+j)});
     h+="</section>";
   }
-  h+='<div id="alts"><section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
+  h+='<div id="alts"><section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section></div>';
   h+=blocEntreprise(p);
   h+=blocOrigine(p);
   h+=blocEthique(p);
@@ -964,9 +1000,9 @@ function bandeau(tous,n,nova){
   const dis=(nv&&nv!==4&&n)?'<p class="disc">Les deux lectures divergent : la base range ce produit en groupe '+nv+", et Ethiket y repère pourtant "+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation. Nous affichons les deux plutôt que de trancher. La liste d'ingrédients peut avoir changé depuis le classement, ou le classement peut être incomplet.</p>":"";
   return '<section class="bloc b-trans"><h2>Degré de transformation</h2>'+gr+dis
     +'<p class="muted">'+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation repéré"+(n>1?"s":"")+" par Ethiket dans la liste d'ingrédients.</p>"+plus("Marqueurs et classement, deux choses","<p>Le groupe NOVA affiché ci-dessus vient d'Open Food Facts. Les marqueurs, eux, sont repérés par Ethiket dans la liste d'ingrédients, et affichés un par un pour que chacun soit vérifiable. Les deux peuvent diverger, et nous le disons quand c'est le cas plutôt que d'aligner l'un sur l'autre.</p><p>Selon la règle de la classification NOVA, un seul marqueur suffit à ranger un produit en groupe 4. Mais appliquer nous-mêmes cette règle reviendrait à classer à la place de NOVA, ce que nous ne faisons pas.</p><p>L'Agence nationale de sécurité sanitaire estime de son côté que ces classifications ne peuvent pas être traduites en risque sanitaire. Nous affichons ce désaccord plutôt que de le masquer.</p>")+'<div class="tally">'+
-  (n1?'<span class="tv"><span class="pa pa-n1"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")+
-  (n2?'<span class="tv"><span class="pa pa-n2"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")+
-  (n3?'<span class="tv"><span class="pa pa-n3"></span>'+n3+" à confirmer</span>":"")+"</div>"
+  (n1?'<span class="tv"><span class="pa pa-n1" aria-hidden="true"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")+
+  (n2?'<span class="tv"><span class="pa pa-n2" aria-hidden="true"></span>'+n2+" convergent"+(n2>1?"s":"")+"</span>":"")+
+  (n3?'<span class="tv"><span class="pa pa-n3" aria-hidden="true"></span>'+n3+" à confirmer</span>":"")+"</div>"
   +listeFiches(tous)+"</section>";
 }
 function listeFiches(tous){
@@ -1025,6 +1061,7 @@ function pied(p){
 }
 function poser(h){
   const el=$("res");el.innerHTML=h;
+  document.body.classList.toggle("has-limites",Boolean(h&&h.indexOf("Trois limites permanentes")>=0));
   brancherImages(el);
   el.querySelectorAll(".fh").forEach(b=>{
     b.addEventListener("click",()=>{
@@ -1044,12 +1081,12 @@ let PRODUIT=null;
 function chargerAlts(p,id){
   const rid=id==null?reqId:id;
   const z=document.getElementById("alts");
-  if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section>';
+  if(z)z.innerHTML='<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted" id="altwait">Recherche dans la même catégorie\u2026</p></section>';
   alternatives(p).then(html=>{
     if(rid!==reqId)return;
     const z2=document.getElementById("alts");
     if(z2){
-      z2.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';
+      z2.innerHTML=html||'<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">Rien à comparer pour ce produit.</p></section>';
       brancherImages(z2);
       const rb=document.getElementById("altretry");
       if(rb)rb.addEventListener("click",()=>chargerAlts(p,rid));
@@ -1059,7 +1096,7 @@ function chargerAlts(p,id){
     if(rid!==reqId)return;
     const z2=document.getElementById("alts");
     if(z2){
-      z2.innerHTML='<section class="bloc b-alt2"><h2>Mieux noté dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+'.</p><div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div></section>';
+      z2.innerHTML='<section class="bloc b-alt2"><h2>Mieux classé au Nutri-Score dans le même rayon</h2><p class="muted">La recherche a échoué : '+esc(String(e&&e.message||e))+'.</p><div class="brow"><button type="button" class="b2" id="altretry">Réessayer</button></div></section>';
       const rb=document.getElementById("altretry");
       if(rb)rb.addEventListener("click",()=>chargerAlts(p,rid));
     }
@@ -1118,7 +1155,7 @@ function rendreComparaison(pA,pB){
   const mk=p=>[p.brands?String(p.brands).split(",")[0].trim():"",p.quantity||""].filter(Boolean).join(" · ");
   const badgeNS=p=>{
     const ns=(p.nutriscore_grade||p.nutrition_grades||"").toLowerCase();
-    return NSCOL[ns]?'<span class="cmpbadge" style="background:'+NSCOL[ns]+(ns==="c"?";color:#1a1a1a":"")+'">'+ns.toUpperCase()+"</span>":"<span>—</span>";
+    return NSCOL[ns]?'<span class="cmpbadge" style="background:'+NSCOL[ns]+(/^[bcd]$/.test(ns)?";color:#1a1a1a":"")+'">'+ns.toUpperCase()+"</span>":"<span>—</span>";
   };
   const infoNut=p=>{
     const N=p.nutriments||{},boisson=estBoisson(p),S=boisson?SEUILS.boisson:SEUILS.solide;
@@ -1132,7 +1169,7 @@ function rendreComparaison(pA,pB){
       fib:nb(N.fiber_100g),pro:nb(N.proteins_100g)
     };
   };
-  const cel=(v,u,niv)=>(niv?'<span class="nd d-'+niv+'"></span>':"")+"<span>"+esc(fmt(v,u))+(niv?" ("+MOT[niv]+")":"")+"</span>";
+  const cel=(v,u,niv)=>(niv?'<span class="nd d-'+niv+'" aria-hidden="true"></span>':"")+"<span>"+esc(fmt(v,u))+(niv?" ("+MOT[niv]+")":"")+"</span>";
   const row=(lab,a,b)=>'<div class="cmprow"><div class="cmplab">'+esc(lab)+'</div><div class="cmpval">'+a+'</div><div class="cmpval">'+b+"</div></div>";
   const nA=infoNut(pA),nB=infoNut(pB);
   const rA=analyse(texteIng(pA)),rB=analyse(texteIng(pB));
@@ -1209,6 +1246,14 @@ async function comparerProduits(codeA,codeB){
 }
 
 document.addEventListener("click",e=>{
+  if(e.target.closest&&e.target.closest("#retrycode")){
+    if(LAST_CODE)lookup(LAST_CODE);
+    return;
+  }
+  if(e.target.closest&&e.target.closest("#retrysearch")){
+    if($("qprod"))searchProduit($("qprod").value);
+    return;
+  }
   const close=e.target.closest&&e.target.closest(".adclose");
   if(close){
     const det=close.closest(".addet");
@@ -1274,9 +1319,9 @@ document.addEventListener("click",e=>{
 });
 
 $("scan").addEventListener("click",startScan);
-$("tcode").addEventListener("click",()=>{stopScan();const on=$("mcode").classList.toggle("on");$("ming").classList.remove("on");if($("msearch"))$("msearch").classList.remove("on");clearSay();if(on)$("code").focus()});
-if($("tsearch"))$("tsearch").addEventListener("click",()=>{stopScan();const on=$("msearch").classList.toggle("on");$("mcode").classList.remove("on");$("ming").classList.remove("on");clearSay();if(on)$("qprod").focus()});
-$("ting").addEventListener("click",()=>{stopScan();const on=$("ming").classList.toggle("on");$("mcode").classList.remove("on");if($("msearch"))$("msearch").classList.remove("on");clearSay();if(on)$("ing").focus()});
+$("tcode").addEventListener("click",()=>{stopScan();const on=$("mcode").classList.toggle("on");$("ming").classList.remove("on");if($("msearch"))$("msearch").classList.remove("on");majEnqContexte();clearSay();if(on)$("code").focus()});
+if($("tsearch"))$("tsearch").addEventListener("click",()=>{stopScan();const on=$("msearch").classList.toggle("on");$("mcode").classList.remove("on");$("ming").classList.remove("on");majEnqContexte();clearSay();if(on)$("qprod").focus()});
+$("ting").addEventListener("click",()=>{stopScan();const on=$("ming").classList.toggle("on");$("mcode").classList.remove("on");if($("msearch"))$("msearch").classList.remove("on");majEnqContexte();clearSay();if(on)$("ing").focus()});
 $("gocode").addEventListener("click",()=>{
   const v=$("code").value.replace(/\D/g,"");
   if(!v)return say("Tape d'abord les chiffres du code-barres dans la case.",true);
@@ -1307,6 +1352,6 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopScan()}
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
 (function(){
   const a=new URLSearchParams(location.search).get("action");
-  if(a==="ing"){$("ming").classList.add("on");$("ing").focus()}
+  if(a==="ing"){$("ming").classList.add("on");majEnqContexte();$("ing").focus()}
   else if(a==="scan"){startScan()}
 })();
