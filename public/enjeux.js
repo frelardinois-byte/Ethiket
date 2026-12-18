@@ -103,7 +103,27 @@ const ENJEUX={
 
 "e500":{enj:["Non tranché"],txt:ENJ_RIEN+" Le bicarbonate de sodium (E500ii) est également utilisé en cuisine domestique."},
 
-"e551":{enj:["Non tranché"],txt:"L'EFSA n'a pas établi de toxicité aiguë aux usages autorisés, mais relève dans son avis de 2018 et sa réévaluation du 17 octobre 2024 une caractérisation insuffisante de la fraction nanométrique du dioxyde de silicium (E551) et l'impossibilité de conclure sur la sécurité pour les nourrissons de moins de 16 semaines (EFSA, 17 octobre 2024)."}
+"e551":{enj:["Non tranché"],txt:"L'EFSA n'a pas établi de toxicité aiguë aux usages autorisés, mais relève dans son avis de 2018 et sa réévaluation du 17 octobre 2024 une caractérisation insuffisante de la fraction nanométrique du dioxyde de silicium (E551) et l'impossibilité de conclure sur la sécurité pour les nourrissons de moins de 16 semaines (EFSA, 17 octobre 2024)."},
+
+"e476":{enj:["Dose non dépassée"],txt:"Dans sa réévaluation complète, l'EFSA a relevé la dose journalière admissible du polyricinoléate de polyglycérol (E476) de 7,5 à 25 mg par kilo de poids corporel et conclu que l'exposition alimentaire estimée ne dépasse cette dose dans aucun groupe de population (EFSA, 24 mars 2017, EFSA Journal 2017;15(3):4743)."},
+
+"e410":{enj:["DJA jugée inutile"],txt:"L'EFSA a conclu qu'il n'y a pas besoin de dose journalière admissible chiffrée pour la gomme de caroube (E410) : les données de toxicité ont été jugées adéquates et aucune préoccupation de sécurité n'a été retenue pour la population générale aux usages déclarés (EFSA, 20 janvier 2017, EFSA Journal 2017;15(1):4646). Des avis distincts portent sur l'usage chez les nourrissons de moins de 16 semaines."},
+
+"e418":{enj:["DJA jugée inutile"],txt:"L'EFSA a conclu qu'il n'y a pas besoin de dose journalière admissible chiffrée pour la gomme gellane (E418) : les données disponibles ont été jugées suffisantes et aucune préoccupation de sécurité n'a été retenue pour la population générale aux usages déclarés (EFSA, 20 juin 2018, EFSA Journal 2018;16(6):5296)."},
+
+"e422":{enj:["DJA jugée inutile"],txt:"L'EFSA a conclu qu'il n'y a pas besoin de dose journalière admissible chiffrée pour le glycérol (E422) et n'a identifié aucune préoccupation de sécurité aux usages et niveaux déclarés pour la population générale (EFSA, 15 mars 2017, EFSA Journal 2017;15(3):4720)."},
+
+"e270":{enj:["Non tranché"],txt:ENJ_RIEN+" L'acide lactique et ses sels se forment naturellement lors de la fermentation (yaourt, levain) ; leur réévaluation post-2009 dans le programme européen n'est pas encore publiée dans la base retenue ici."},
+
+"e508":{enj:["DJA jugée inutile"],txt:"L'EFSA a conclu qu'il n'y a pas besoin de dose journalière admissible chiffrée pour les chlorures de potassium (E508), de calcium (E509) et de magnésium (E511), sans préoccupation de sécurité aux usages déclarés dans la population générale (EFSA, 3 juillet 2019, EFSA Journal 2019;17(7):5751). L'apport élevé en potassium reste toutefois à surveiller médicalement en cas d'insuffisance rénale sévère."},
+
+"e904":{enj:["Non tranché"],txt:"Dans sa réévaluation publiée le 1er août 2024, l'EFSA a retiré l'ancienne dose journalière admissible temporaire de la gomme-laque (E904) et n'a pas pu fixer de nouvelle dose admissible ni écarter les incertitudes faute de données toxicologiques et chimiques suffisantes sur sa composition, notamment selon la présence ou non de cires (EFSA, 1er août 2024, EFSA Journal 2024;22(8):e8897)."},
+
+"e952":{enj:["Diabète et cœur","Non tranché"],txt:"L'OMS recommande de ne pas utiliser d'édulcorants non sucrés pour contrôler son poids : une revue systématique suggère chez l'adulte un risque accru de diabète de type 2, de maladies cardiovasculaires et de mortalité en cas d'usage prolongé, recommandation conditionnelle qui ne vise pas les personnes déjà diabétiques (OMS, 15 mai 2023). Au niveau européen, l'acide cyclamique et ses sels (E952) conservent la dose journalière admissible de 7 mg par kilo de poids corporel fixée par le Comité scientifique de l'alimentation humaine (SCF, 2000), dans l'attente de la publication de la réévaluation complète par l'EFSA."},
+
+"e954":{enj:["Dose non dépassée","Diabète et cœur"],txt:"Dans sa réévaluation complète publiée le 15 novembre 2024, l'EFSA a relevé la dose journalière admissible des saccharines (E954) de 5 à 9 mg par kilo de poids corporel par jour et conclu que l'exposition estimée reste en dessous de cette dose dans tous les groupes de population (EFSA, 15 novembre 2024, EFSA Journal 2024;22(11):e9044). Par ailleurs, l'OMS recommande de ne pas utiliser d'édulcorants non sucrés pour contrôler son poids (OMS, 15 mai 2023)."},
+
+"e961":{enj:["Dose non dépassée","Diabète et cœur"],txt:"L'EFSA a établi une dose journalière admissible de 2 mg par kilo de poids corporel par jour pour le néotame (E961), en concluant à l'absence de dépassement aux usages autorisés (EFSA, 2007). Par ailleurs, l'OMS recommande de ne pas utiliser d'édulcorants non sucrés pour contrôler son poids (OMS, 15 mai 2023)."}
 };
 
 /* Second axe au niveau du code, pour les fiches qui regroupent des substances
@@ -135,6 +155,7 @@ const ENJ_CODE={
 "e161b":["Non renseigné"],
 "e162":["Non renseigné"],
 "e163":["Non renseigné"],
+"e150":["Non tranché"],
 "e150a":["Dose non dépassée"],
 "e150b":["Dose non dépassée"],
 "e150c":["Dose dépassée"],

@@ -168,6 +168,25 @@ function cacheLocalGet(c){
   if(m[c]&&m[c].p){PROD_CACHE.set(c,m[c].p);return m[c].p}
   return null;
 }
+function searchCacheGet(cle){
+  try{const mem=sessionStorage.getItem(cle);if(mem)return JSON.parse(mem)}catch(e){}
+  try{
+    const m=JSON.parse(localStorage.getItem("ethiket-search-cache")||"{}");
+    const e=m[cle];
+    if(e&&e.d&&(Date.now()-(e.ts||0))<21600000)return e.d;
+  }catch(e){}
+  return null;
+}
+function searchCacheSet(cle,val){
+  try{sessionStorage.setItem(cle,JSON.stringify(val))}catch(e){}
+  try{
+    const m=JSON.parse(localStorage.getItem("ethiket-search-cache")||"{}");
+    m[cle]={ts:Date.now(),d:val};
+    const keys=Object.keys(m).sort((a,b)=>(m[b].ts||0)-(m[a].ts||0));
+    if(keys.length>16)for(const k of keys.slice(16))delete m[k];
+    localStorage.setItem("ethiket-search-cache",JSON.stringify(m));
+  }catch(e){}
+}
 function histLire(){try{return JSON.parse(localStorage.getItem("ethiket-historique")||"[]")}catch(e){return[]}}
 function histEcrire(a){try{localStorage.setItem("ethiket-historique",JSON.stringify(a.slice(0,10)))}catch(e){}}
 function histAjouter(p){
@@ -313,9 +332,10 @@ function brancherImages(racine){
 
 function ficheDeCode(code){
   const c=String(code).toLowerCase();
-  for(const a of (typeof ADDITIFS!=="undefined"?ADDITIFS:[])){
-    if(a.k.some(k=>k===c))return a;
-  }
+  const base=c.replace(/(?:iii|ii|iv|i)$/,"");
+  const list=(typeof ADDITIFS!=="undefined"?ADDITIFS:[]);
+  for(const a of list){if(a.k.some(k=>k===c))return a}
+  if(base!==c){for(const a of list){if(a.k.some(k=>k===base))return a}}
   return null;
 }
 function listeAdditifs(p,r){
@@ -359,10 +379,10 @@ function blocGlossaire(tags){
 }
 
 function panneauAdditif(code){
-  const c=String(code).toLowerCase(),C=esc(c.toUpperCase());
+  const c=String(code).toLowerCase(),base=c.replace(/(?:iii|ii|iv|i)$/,""),C=esc(c.toUpperCase());
   const close='<button type="button" class="adclose" aria-label="Fermer la fiche">&times;</button>';
   const a=ficheDeCode(c);
-  const anses=(typeof ANSES_INT!=="undefined")&&ANSES_INT.indexOf(c)>=0;
+  const anses=(typeof ANSES_INT!=="undefined")&&(ANSES_INT.indexOf(c)>=0||(base!==c&&ANSES_INT.indexOf(base)>=0));
   if(!a){
     return '<div class="adp">'+close+'<h3>'+C+'</h3><p>Cet additif n\'est pas encore documenté dans l\'application. '
       +'Son numéro figure sur l\'étiquette, mais nous n\'avons pas de fiche à lui opposer : nous préférons le dire '
@@ -376,7 +396,7 @@ function panneauAdditif(code){
   const grp=nomme?"":'<p class="adpg">Fiche de groupe : '+esc(a.nom)+"</p>";
   const role=(typeof ROLES!=="undefined"&&ROLES[a.k[0]])?ROLES[a.k[0]]:"";
   let h='<div class="adp">'+close+'<h3>'+C+(nomme?" &mdash; "+esc(a.nom):"")+"</h3>"+grp
-    +'<p class="adpf"><span class="pa pa-n'+a.niv+'" aria-hidden="true"></span>'+n.t
+    +'<p class="adpf"><span class="pa pa-n'+a.niv+'" aria-hidden="true"></span>Preuve : '+n.t
     +(a.fam?" &middot; "+esc(a.fam).toLowerCase():"")+"</p>";
   if(a.quoi)h+="<h4>Ce que c'est</h4><p>"+esc(a.quoi)+"</p>";
   if(role)h+="<h4>À quoi cela sert au fabricant</h4><p>"+esc(role)+"</p>";
@@ -399,7 +419,7 @@ function panneauItem(o){
   const ej=enjeuxDe(o);
   const role=(typeof ROLES!=="undefined"&&o.k&&ROLES[o.k[0]])?ROLES[o.k[0]]:"";
   let h='<div class="adp"><button type="button" class="adclose" aria-label="Fermer la fiche">&times;</button><h3>'+esc(o.nom)+"</h3>"
-    +'<p class="adpf"><span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>'+n.t
+    +'<p class="adpf"><span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>Preuve : '+n.t
     +(o.fam?" &middot; "+esc(o.fam).toLowerCase():"")+"</p>";
   if(o.quoi)h+="<h4>Ce que c'est</h4><p>"+esc(o.quoi)+"</p>";
   if(role)h+="<h4>À quoi cela sert au fabricant</h4><p>"+esc(role)+"</p>";
@@ -439,6 +459,12 @@ const MOT={bas:"faible",moy:"moyen",haut:"élevé"};
 function estBoisson(p){
   const c=p.categories_tags||[];
   return c.some(x=>/beverage|boisson|drink|sodas|waters|juices/.test(x));
+}
+function estCulinairePur(p){
+  if(Number(p&&p.nova_group)===2)return true;
+  const c=(p&&p.categories_tags||[]).join(" ");
+  if(/(sauce|dressing|mayonnaise|biscuit|cake|spread|dessert|meal|dish|snack)/.test(c))return false;
+  return /:(oils|vegetable-oils|olive-oils|seed-oils|fats|animal-fats|butters|sugars|honeys|salts)\b/.test(c);
 }
 function nb(n){if(n==null||isNaN(n))return null;return Math.round(n*10)/10}
 function fmt(v,u){return v==null?"—":String(v).replace(".",",")+" "+u}
@@ -480,7 +506,7 @@ function blocAllergenes(p){
 }
 
 const AZO_CODES=["e102","e104","e110","e122","e124","e129"];
-const EDUL_CODES=["e950","e951","e955","e960"];
+const EDUL_CODES=["e950","e951","e952","e954","e955","e960","e960a","e960c","e961","e962"];
 const POLYOL_CODES=["e420","e421","e953","e965","e966","e967","e968"];
 function detecterAlertesAlim(p,r,sansIng){
   const tags=(p&&p.additives_tags||[]).map(x=>String(x).replace(/^[a-z]{2}:/,"").toLowerCase());
@@ -514,7 +540,7 @@ function blocTrio(p,r,sansIng){
     ? '<span class="triob'+(/^[bcd]$/.test(eco)?" lt":"")+'" style="background:'+ECOCOL[eco]+'">'+eco.toUpperCase().replace("-PLUS","+")+"</span>"
     : '<span class="triob vide">—</span>';
   return '<div class="trio" aria-label="Repères principaux du produit">'
-    +'<a href="#bloc-nut" class="trioc'+(upfWarn?" warn":"")+'"><span class="triol">Transformation</span><span class="triov">'+esc(novaVal)+'</span><span class="trios">'+esc(novaSub)+'</span></a>'
+    +'<a href="#bloc-upf" class="trioc'+(upfWarn?" warn":"")+'"><span class="triol">Transformation</span><span class="triov">'+esc(novaVal)+'</span><span class="trios">'+esc(novaSub)+'</span></a>'
     +'<a href="#bloc-nut-val" class="trioc"><span class="triol">Nutri-Score</span>'+nsBadge+'<span class="trios">'+(ns?"nutrition":"non calculé")+'</span></a>'
     +'<a href="#bloc-eco" class="trioc"><span class="triol">Green-Score</span>'+ecoBadge+'<span class="trios">'+(eco?"environnement":"non calculé")+'</span></a>'
     +'</div>';
@@ -555,7 +581,7 @@ function blocNutrition(p,r){
         nMar=tous.length,
         nv=Number(p.nova_group)||0,
         al=detecterAlertesAlim(p,res,sansIng);
-  let h='<section class="bloc b-nut" id="bloc-nut"><h2>Repères nutritionnels et ultra-transformation</h2><div class="nutgrid"><div>';
+  let h='<section class="bloc b-nut" id="bloc-nut"><h2>Nutrition, ultra-transformation et additifs</h2><div class="nutgrid"><div id="bloc-upf">';
 
   h+='<p class="nutsec">Ultra-transformation, NOVA et additifs</p>';
   if(nv){
@@ -578,6 +604,7 @@ function blocNutrition(p,r){
   if(la){
     const n1=tous.filter(x=>x.niv===1).length,n2=tous.filter(x=>x.niv===2).length,n3=tous.filter(x=>x.niv===3).length;
     h+='<div class="adl">'+la+'</div><div class="addet" id="addet" aria-live="polite"></div>';
+    h+='<p class="adleg rapideonly"><span><b>Preuve (&ne; gravité) :</b></span><span><span class="pa pa-n1" aria-hidden="true"></span>Établi</span><span><span class="pa pa-n2" aria-hidden="true"></span>Convergent</span><span><span class="pa pa-n3" aria-hidden="true"></span>Signal à confirmer</span></p>';
     if(n1||n2||n3){
       h+='<div class="tally completonly">'
         +(n1?'<span class="tv"><span class="pa pa-n1" aria-hidden="true"></span>'+n1+" établi"+(n1>1?"s":"")+"</span>":"")
@@ -641,6 +668,9 @@ function blocNutrition(p,r){
   }
   if(al.azo.length){
     h+='<p class="nutnote completonly"><b>Mention légale enfants :</b> '+esc(al.azo.map(x=>x.toUpperCase()).join(", "))+' relève'+(al.azo.length>1?'nt':'')+' de l\'avertissement obligatoire : « peut avoir des effets indésirables sur l\'activité et l\'attention chez les enfants » (règlement CE 1333/2008).</p>';
+  }
+  if(estCulinairePur(p)&&!aucune){
+    h+='<p class="nutnote"><b>Ingrédient culinaire pur :</b> les valeurs pour '+u+' reflètent la matière pure (huile, beurre, sucre ou sel) et se lisent à la cuillère ou à la portion.</p>';
   }
   if(aucune)h+='<p class="muted" style="padding-top:12px">Open Food Facts ne connaît pas encore le tableau nutritionnel de ce produit.</p>';
   else h+='<p class="muted completonly" style="padding:10px 0 0">Valeurs pour '+u+'.</p>'
@@ -736,6 +766,7 @@ function origineSensible(p){
 function accroche(p,r,S){
   const N=p.nutriments||{},forts=[],bas=[],
     sansIng=!(p.ingredients_text_fr||p.ingredients_text),
+    culinaire=estCulinairePur(p),
     f=(v,s,motH,motB)=>{
       if(v==null||isNaN(v)||!s)return;
       if(v>s[1])forts.push(motH);
@@ -746,7 +777,8 @@ function accroche(p,r,S){
   f(nb(N.fat_100g),S.fat,"très gras");
   f(nb(N.salt_100g),S.sel,"très salé","peu salé");
   const parties=[];
-  if(forts.length)parties.push(forts.join(", ").replace(/, ([^,]*)$/," et $1"));
+  if(culinaire&&forts.length)parties.push("ingrédient culinaire pur (valeurs pour 100 g à rapporter à la portion)");
+  else if(forts.length)parties.push(forts.join(", ").replace(/, ([^,]*)$/," et $1"));
   else if(bas.length)parties.push(bas.join(" et "));
   if(sansIng)parties.push("liste d'ingrédients absente");
   const al=(p.allergens_tags||[]).length;
@@ -827,9 +859,8 @@ async function alternatives(p){
     return 2;
   };
   for(const slug of essais){
-    let d=null;
     const cle="ethiket-alt:"+slug+":"+mieux+(chercherSimpleA?":upf":"");
-    try{const mem=sessionStorage.getItem(cle);if(mem)d=JSON.parse(mem)}catch(e){}
+    let d=searchCacheGet(cle);
     if(!d){
       if(navigator.onLine===false){erreur="appareil hors ligne";break}
       try{
@@ -838,7 +869,7 @@ async function alternatives(p){
           +"&fields=code,product_name,product_name_fr,brands,nutriscore_grade,nova_group,additives_n,countries_tags,image_front_small_url,image_front_url&page_size=24&sort_by=popularity_key",20000);
         if(!r.ok){erreur="serveur surchargé ("+r.status+")";break}
         d=await r.json();
-        try{sessionStorage.setItem(cle,JSON.stringify(d))}catch(e){}
+        searchCacheSet(cle,d);
       }catch(e){
         erreur=(e&&e.message==="delai depasse")?"délai dépassé":"serveur temporairement indisponible";
         break;
@@ -909,8 +940,7 @@ async function searchProduit(raw){
   clearSay();
   z.innerHTML='<p class="muted">Recherche de « '+esc(q)+' » dans Open Food Facts\u2026</p>';
   const cle="ethiket-q:"+norm(q);
-  let d=null;
-  try{const mem=sessionStorage.getItem(cle);if(mem)d=JSON.parse(mem)}catch(e){}
+  let d=searchCacheGet(cle);
   if(!d){
     if(navigator.onLine===false){
       z.innerHTML='<p class="muted">Appareil hors ligne : impossible de lancer une recherche dans Open Food Facts.</p><div class="brow"><button type="button" class="b2" id="retrysearch">Réessayer</button></div>';
@@ -922,7 +952,7 @@ async function searchProduit(raw){
       if(id!==reqId)return;
       if(!r.ok)throw new Error("HTTP "+r.status);
       d=await r.json();
-      try{sessionStorage.setItem(cle,JSON.stringify(d))}catch(e){}
+      searchCacheSet(cle,d);
     }catch(e){
       if(id!==reqId)return;
       z.innerHTML='<p class="muted">Open Food Facts n\'a pas répondu ('+esc(e&&e.message==="delai depasse"?"délai dépassé":"réseau indisponible")+'). Tu peux réessayer ou saisir le code-barres directement.</p><div class="brow"><button type="button" class="b2" id="retrysearch">Réessayer</button></div>';
@@ -1143,7 +1173,7 @@ function blocEntreprise(p){
 
   h+='<p class="entg">'+esc(g)+"</p>";
   h+='<p class="muted" style="margin:6px 0 8px"><b>Bilan documenté :</b> '
-    +(dos.length?dos.length+" mise"+(dos.length>1?"s":"")+" en cause retenue"+(dos.length>1?"s":""):"aucune mise en cause retenue")
+    +(dos.length?dos.length+" mise"+(dos.length>1?"s":"")+" en cause retenue"+(dos.length>1?"s":"")+" dans les domaines de la charte":"aucun dossier documenté dans la base d'Ethiket (ne vaut pas quitus)")
     +(v.length?" &middot; "+v.length+" engagement"+(v.length>1?"s":"")+" vérifié"+(v.length>1?"s":""):"")+".</p>";
   h+='<div class="brow rapideonly" style="margin-top:6px"><button type="button" class="b2 bsec" data-setmode="complet">Consulter les dossiers et sources (vue complète)</button></div>';
 
@@ -1351,21 +1381,18 @@ function blocAlerteUltra(p,r,sansIng){
   const tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv);
   const n=tous.length;
   const noms=tous.map(x=>x.nom).join(", ");
-  const tg=[].concat(p.labels_tags||[],p.ingredients_analysis_tags||[]);
-  const bio=BIO_TAGS.some(t=>tg.indexOf(t)>=0);
   if(nv===4){
     return '<div class="upf upf-warn" role="region" aria-label="Alerte ultra-transformation">'
       +'<p class="upf-t"><span class="pa pa-n1" aria-hidden="true"></span>Produit ultra-transformé (NOVA 4)</p>'
-      +'<p class="upf-m">'
+      +'<p class="upf-m completonly">'
       +(!sansIng&&n?n+' marqueur'+(n>1?'s':'')+' repéré'+(n>1?'s':'')+' : '+esc(noms)+'.'
         :(sansIng?'Liste d\'ingrédients absente pour détailler les marqueurs.':'Classé groupe 4 dans Open Food Facts.'))+'</p>'
-      +(bio?'<p class="upf-m">Faux ami : produit certifié bio mais ultra-transformé (le bio porte sur la culture agricole, pas sur la transformation).</p>':'')
       +'</div>';
   }
   if(!sansIng&&n>0){
     return '<div class="upf upf-warn" role="region" aria-label="Alerte marqueurs d\'ultra-transformation">'
       +'<p class="upf-t"><span class="pa pa-n2" aria-hidden="true"></span>'+n+' marqueur'+(n>1?'s':'')+' d\'ultra-transformation repéré'+(n>1?'s':'')+'</p>'
-      +'<p class="upf-m">'+(nv?'Open Food Facts indique NOVA '+nv+', mais ':'NOVA non calculé, mais ')
+      +'<p class="upf-m completonly">'+(nv?'Open Food Facts indique NOVA '+nv+', mais ':'NOVA non calculé, mais ')
       +'Ethiket repère : '+esc(noms)+'.</p>'
       +'</div>';
   }
@@ -1378,12 +1405,12 @@ function blocAlerteUltra(p,r,sansIng){
   if(nv>=1&&nv<=3){
     return '<div class="upf upf-ok" role="region" aria-label="Degré de transformation">'
       +'<p class="upf-t"><span class="pa pa-n3" aria-hidden="true"></span>'+esc(NOVA_T[nv])+' (NOVA '+nv+')</p>'
-      +'<p>Aucun additif ni marqueur d\'ultra-transformation connu repéré.</p>'
+      +'<p class="completonly">Aucun additif ni marqueur d\'ultra-transformation connu repéré.</p>'
       +'</div>';
   }
   return '<div class="upf upf-inc" role="region" aria-label="Degré de transformation">'
     +'<p class="upf-t">Aucun marqueur repéré (NOVA non calculé)</p>'
-    +'<p>Aucun marqueur connu détecté, mais le groupe NOVA n\'est pas calculé dans la base.</p>'
+    +'<p class="completonly">Aucun marqueur connu détecté, mais le groupe NOVA n\'est pas calculé dans la base.</p>'
     +'</div>';
 }
 
@@ -1412,7 +1439,8 @@ function rendreProduit(p){
   let h=blocModeBar(true)+blocEnqueteBilan(p);
 
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
-  const autrePanier=panierLire().slice().reverse().find(x=>x.code&&x.code!==p.code);
+  const autreCmp=panierLire().slice().reverse().find(x=>x.code&&x.code!==p.code)
+    ||histLire().find(x=>x.code&&x.code!==p.code);
   h+='<section class="bloc prod b-prod">'+idProduit(p,nom,mk);
   h+='<p class="accr">'+esc(accroche(p,r,estBoisson(p)?SEUILS.boisson:SEUILS.solide))+"</p>";
   h+=blocTrio(p,r,sansIng);
@@ -1421,7 +1449,7 @@ function rendreProduit(p){
   h+=blocAllergenes(p);
   h+='<div class="brow" style="margin-top:14px">'
     +'<button type="button" class="b2" id="addpan">Ajouter au panier</button>'
-    +(autrePanier?'<button type="button" class="b2 bsec" id="cmpdirect" data-code="'+esc(autrePanier.code)+'">Comparer à '+esc(autrePanier.nom.slice(0,22))+"</button>":"")
+    +(autreCmp?'<button type="button" class="b2 bsec" id="cmpdirect" data-code="'+esc(autreCmp.code)+'">Comparer à '+esc(autreCmp.nom.slice(0,22))+"</button>":"")
     +'<button type="button" class="b2 bsec" id="copier">Copier le résumé</button>'
     +"</div>";
   h+="</section>";
@@ -1520,8 +1548,9 @@ function bandeau(tous,n,nova){
 }
 function listeFiches(tous){
   if(!tous.length)return "";
-  let h='<div class="fichw"><h3>Ce que l\'on sait de chacun</h3>'
-    +'<p class="muted">Deux lectures par marqueur : à quel point c\'est établi, et ce qui est en cause. Touche une ligne pour tout lire.</p>'
+  let h='<div class="fichw"><div class="fichwhead"><h3>Ce que l\'on sait de chacun ('+tous.length+')</h3>'
+    +(tous.length>1?'<button type="button" class="fichbtn" id="togfiches" aria-expanded="false">Tout déplier</button>':"")
+    +'</div><p class="muted">Deux lectures par marqueur : à quel point c\'est établi, et ce qui est en cause. Touche une ligne pour tout lire.</p>'
     +LEGENDE
     +plus("Pourquoi deux lectures et aucune note",(typeof ENJ_POURQUOI!=="undefined"?"<p>"+esc(ENJ_POURQUOI)+"</p>":""));
   tous.forEach((o,j)=>{h+=fiche(o,j)});
@@ -1579,6 +1608,7 @@ function pied(p){
 function poser(h){
   const el=$("res");el.innerHTML=h;
   document.body.classList.toggle("has-limites",Boolean(h&&h.indexOf("limites permanentes")>=0));
+  document.body.classList.toggle("has-res",Boolean(h&&h.indexOf('class="modebar"')>=0));
   brancherImages(el);
   el.querySelectorAll(".fh").forEach(b=>{
     b.addEventListener("click",()=>{
@@ -1588,6 +1618,19 @@ function poser(h){
       b.querySelector(".fc").textContent=open?"+":"−";
     });
   });
+  const tf=document.getElementById("togfiches");
+  if(tf){
+    tf.addEventListener("click",()=>{
+      const toutOuvrir=tf.getAttribute("aria-expanded")!=="true";
+      el.querySelectorAll(".fichw .fh").forEach(b=>{
+        b.setAttribute("aria-expanded",toutOuvrir?"true":"false");
+        b.nextElementSibling.hidden=!toutOuvrir;
+        b.querySelector(".fc").textContent=toutOuvrir?"−":"+";
+      });
+      tf.setAttribute("aria-expanded",toutOuvrir?"true":"false");
+      tf.textContent=toutOuvrir?"Tout replier":"Tout déplier";
+    });
+  }
   el.scrollIntoView({behavior:"smooth",block:"start"});
   const px=document.getElementById("px");
   if(px){px.addEventListener("input",calcPrix)}

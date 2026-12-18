@@ -53,6 +53,10 @@ header p.devise{font-style:italic;font-weight:600;font-size:16.5px;color:var(--i
   .nutgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
   .nutgrid .nutsep{border-top:none;margin-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:24px}
 }
+@media(max-width:919px){
+  .nutgrid{display:flex;flex-direction:column}
+  .nutgrid .nutsep{order:-1;border-top:none;margin-top:0;padding-top:0;border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:14px}
+}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
 .bscan{width:100%;min-height:50px;padding:14px 18px;border:none;border-radius:6px;background:var(--briq);color:var(--cream);font-size:17px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;letter-spacing:-.01em}
@@ -140,7 +144,11 @@ input:focus,textarea:focus{outline:2px solid var(--orng);outline-offset:-1px}
 .labw h3{font-size:16px;margin:0 0 5px;font-weight:600}
 
 .fichw{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.fichw h3{font-size:16px;margin:0 0 5px;font-weight:600}
+.fichwhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 5px}
+.fichw h3{font-size:16px;margin:0;font-weight:600}
+.fichbtn{min-height:44px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink2);font-size:13.5px;white-space:nowrap}
+@media(hover:hover){.fichbtn:hover{border-color:var(--bord);color:var(--ink)}}
+.fichbtn:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 
 .b-contrib .cta{margin:14px 0 0}
 .b-contrib .cta a{display:inline-flex;align-items:center;min-height:44px;background:var(--oliv);color:var(--cream);text-decoration:none;font-size:15px;padding:10px 18px;border-radius:6px}
@@ -190,7 +198,7 @@ input:focus,textarea:focus{outline:2px solid var(--orng);outline-offset:-1px}
 @media(max-width:400px){.modebar{padding:6px;gap:6px}.modebar-btn{font-size:13.5px;padding:8px 6px}.modebar-scan{padding:8px 9px;font-size:13.5px}}
 .modefoot{margin:2px 0 16px;display:flex;gap:8px}
 .modefoot .b2{width:100%;flex:1;text-align:center}
-#bloc-nut,#bloc-nut-val,#bloc-eco,#bloc-trans,#res .b-ori,#res .b-prix,#res .fichw,#res .b-ent .completopen{scroll-margin-top:80px}
+#bloc-nut,#bloc-upf,#bloc-nut-val,#bloc-eco,#bloc-trans,#res .b-ori,#res .b-prix,#res .fichw,#res .b-ent .completopen{scroll-margin-top:80px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
 @media(max-width:340px){.trio{grid-template-columns:1fr}}
 .trioc{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:68px;padding:9px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-decoration:none;gap:3px;font-variant-numeric:tabular-nums}
@@ -254,6 +262,8 @@ a.trioc:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 .garde li:last-child{margin-bottom:0}
 body.has-limites #garde-limites{display:none}
 body[data-mode="rapide"].has-limites #methode{display:none}
+body.has-res #moderow .seg,body.has-res #moderow .segh{display:none}
+body.has-res #moderow .enqs{margin-top:0}
 .cr{font-size:13.5px;color:var(--ink3);text-align:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line);line-height:1.7}
 a{color:var(--lien)}
 .cr a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
@@ -365,6 +375,10 @@ button.pani:focus-visible{outline:2px solid var(--orng);outline-offset:2px}
 .adc .pa{width:11px;height:11px;margin-top:0}
 .adx[aria-expanded="true"] .adc .pa{border-color:var(--cream)}
 .ade{font-size:12.5px;color:var(--ink3);font-style:italic;line-height:1.35}
+.adleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 10px;font-size:12.5px;color:var(--ink3);line-height:1.45}
+.adleg>span{display:inline-flex;align-items:center;gap:5px}
+.adleg b{color:var(--ink2);font-weight:600}
+.adleg .pa{width:11px;height:11px;margin-top:0}
 
 .pid{display:flex;gap:14px;align-items:flex-start;margin-bottom:13px}
 .vign{flex:none;width:92px;height:92px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid var(--line);padding:3px}

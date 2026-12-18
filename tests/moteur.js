@@ -6,7 +6,7 @@ const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + fs.readFileSync("public/enjeux.js", "utf8") + "\n"
   + fs.readFileSync("public/moteur.js", "utf8") + "\n"
   + fs.readFileSync("public/app.js", "utf8").match(/function qteGrammes\(q\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, pied_fiche, dateAncienne})";
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, pied_fiche, dateAncienne, fiche, enjeuxPourCode})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -68,6 +68,22 @@ check("analyseListe détecte blé, soja, œufs, E220",
 
 const rVan = g.analyse("Sucre, huile de palme, noisettes, vanilline");
 check("vanilline détectée dans Arômes", rVan.mar.some(x => x.nom === "Arômes"), rVan.mar.map(x => x.nom).join(", "));
+
+const rRom = g.analyse("Farine, phosphate trisodique (E341iii), colorant E150, émulsifiant E476, gomme gellane (E418), chlorure de potassium (E508), saccharine (E954)");
+check("sous-code romain E341iii et E150 détectés",
+  rRom.add.some(x => x.k[0] === "e339") &&
+  rRom.add.some(x => x.k[0] === "e150a") &&
+  rRom.add.some(x => x.k[0] === "e476") &&
+  rRom.add.some(x => x.k[0] === "e418") &&
+  rRom.add.some(x => x.k[0] === "e508") &&
+  rRom.add.some(x => x.k[0] === "e954"),
+  rRom.add.map(x => x.k[0]).join(", "));
+
+const fHtml = g.fiche(rRom.add.find(x => x.k[0] === "e476"), 0);
+check("fiche() inclut le rôle fabricant", fHtml.includes("À quoi cela sert au fabricant"), fHtml.slice(0, 120));
+check("enjeuxPourCode résout e420i via e420",
+  g.enjeuxPourCode("e420i", { k: ["e420"] }).includes("Intestin"),
+  g.enjeuxPourCode("e420i", { k: ["e420"] }).join(", "));
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);

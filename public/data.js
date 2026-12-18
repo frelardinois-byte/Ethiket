@@ -13,7 +13,7 @@ pourquoi:"Convergent : deux études sur des pathologies différentes, et une voi
 fin:"Financement public.",
 cont:"L'EFSA jugeait en 2017 ces additifs sûrs aux doses autorisées. Les deux évaluations n'ont pas encore été réconciliées."},
 
-{k:["e951","aspartame"],nom:"Aspartame (E951)",fam:"Édulcorant",niv:2,v:"15.12.2026",
+{k:["e951","e962","aspartame","sel d'aspartame-acesulfame"],nom:"Aspartame (E951, E962)",fam:"Édulcorant",niv:2,v:"18.12.2026",
 quoi:"Édulcorant intense, environ 200 fois plus sucrant que le sucre, très présent dans les boissons light.",
 assoc:"Cancer global supérieur de 15 % et cancer du sein de 22 % (102 865 adultes). Maladie cérébrovasculaire supérieure de 17 % (103 388 adultes). Diabète de type 2 supérieur de 63 % (105 588 adultes).",
 pourquoi:"Convergent : trois pathologies, trois études, et une présence constante dans les mélanges associés au diabète.",
@@ -164,7 +164,7 @@ pourquoi:"Signal à confirmer, et à relativiser : le glutamate naturellement pr
 fin:"Financement non vérifié : les chiffres proviennent d'un communiqué et l'article n'a pas été consulté.",
 cont:"Le glutamate a fait l'objet de décennies de rumeurs infondées, dites syndrome du restaurant chinois, démenties par les essais contrôlés. Prudence particulière sur ce sujet."},
 
-{k:["e150a","e150b","e150c","e150d","colorant caramel","colorant : caramel","colorant: caramel","colorant (caramel)","caramel ordinaire","caramel caustique","caramel ammoniacal","caramel au sulfite"],nom:"Caramels colorants (E150a à E150d)",fam:"Colorant",niv:3,v:"15.12.2026",
+{k:["e150a","e150b","e150c","e150d","e150","colorant caramel","colorant : caramel","colorant: caramel","colorant (caramel)","caramel ordinaire","caramel caustique","caramel ammoniacal","caramel au sulfite"],nom:"Caramels colorants (E150a à E150d)",fam:"Colorant",niv:3,v:"18.12.2026",
 quoi:"Colorants bruns obtenus en chauffant des sucres, omniprésents dans les sodas, sauces et bières industrielles.",
 assoc:"Cancer global supérieur de 15 % pour le caramel ordinaire. Diabète de type 2 supérieur de 46 % pour le caramel ordinaire et de 30 % pour le caramel au sulfite d'ammonium. Le caramel au sulfite d'ammonium est un composant du mélange des sodas.",
 pourquoi:"Signal à confirmer, bien que robuste statistiquement. Une seule cohorte, et une forte probabilité qu'il s'agisse d'un marqueur de sodas plutôt que d'une cause.",
@@ -230,7 +230,77 @@ quoi:"Poudre minérale très fine qui empêche les épices, soupes déshydratée
 assoc:"Des études expérimentales explorent la réactivité immunitaire et intestinale d'une fraction nanoparticulaire présente dans la silice amorphe de synthèse.",
 pourquoi:"Signal à confirmer : l'EFSA note la présence de particules nanométriques et des données encore incomplètes sur certains groupes sensibles.",
 fin:"Financements publics européens et agences sanitaires.",
-cont:"La silice naturelle présente dans les aliments complets n'a rien à voir avec la silice amorphe manufacturée contenant une fraction nanométrique."}
+cont:"La silice naturelle présente dans les aliments complets n'a rien à voir avec la silice amorphe manufacturée contenant une fraction nanométrique."},
+
+{k:["e476","pgpr","polyricinoleate de polyglycerol"],nom:"PGPR / Polyricinoléate de polyglycérol (E476)",fam:"Émulsifiant",niv:3,v:"18.12.2026",
+quoi:"Émulsifiant de synthèse dérivé du glycérol et d'acides gras de ricin, très fréquent dans les chocolats et fourrages industriels.",
+assoc:"Pas d'effet propre isolé dans les études de cohorte sur l'ultra-transformation.",
+pourquoi:"Signal à confirmer : sa présence signale une formulation industrielle visant à fluidifier la masse cacaotée à moindre coût.",
+fin:"Financement public (évaluations EFSA).",
+cont:"Souvent utilisé en complément de la lécithine (E322) ; l'EFSA n'a relevé aucun dépassement de la DJA."},
+
+{k:["e410","gomme de caroube","farine de graines de caroube","caroube"],nom:"Gomme de caroube (E410)",fam:"Épaississant, stabilisant",niv:3,v:"18.12.2026",
+quoi:"Fibre végétale extraite de la graine de caroubier, utilisée pour épaissir glaces, crèmes dessert, boissons végétales et sauces.",
+assoc:"Reste classée comme additif texturant dans l'alimentation ultra-transformée, sans association propre isolée majeure en cohorte adulte.",
+pourquoi:"Signal à confirmer : substance à surveiller comme marqueur d'aliment texturé industriellement ; des précautions particulières concernent les préparations pour nourrissons.",
+fin:"Financement public.",
+cont:"Fermentescible comme d'autres gommes ; tolérance digestive variable à forte dose."},
+
+{k:["e418","gomme gellane","gellane"],nom:"Gomme gellane (E418)",fam:"Gélifiant, stabilisant",niv:3,v:"18.12.2026",
+quoi:"Polysaccharide produit par fermentation bactérienne, très employé pour maintenir en suspension le cacao ou les minéraux dans les boissons végétales.",
+assoc:"Aucune association propre établie dans les grandes cohortes épidémiologiques à ce jour.",
+pourquoi:"Signal à confirmer : son intérêt de repérage tient à son rôle de marqueur d'ultra-transformation dans les boissons enrichies ou végétales.",
+fin:"Financement public.",
+cont:"Utilisée à de très faibles concentrations ; aucune préoccupation de sécurité relevée par l'EFSA pour la population générale."},
+
+{k:["e422","glycerol","glycerine"],nom:"Glycérol (E422)",fam:"Humectant",niv:3,v:"18.12.2026",
+quoi:"Alcool polyhydrique sirupeux qui retient l'humidité et empêche le dessèchement des gâteaux mous, barres et confiseries.",
+assoc:"Peu d'études de cohorte isolant spécifiquement le glycérol ajouté ; sa présence indique une formulation visant la conservation de texture.",
+pourquoi:"Signal à confirmer : surtout pertinent comme indicateur d'aliment formulé industriellement.",
+fin:"Financement public.",
+cont:"Molécule également produite naturellement dans le métabolisme des graisses ; l'EFSA ne relève pas de préoccupation aux usages alimentaires courants."},
+
+{k:["e270","e325","e326","e327","acide lactique","lactate de sodium","lactate de potassium","lactate de calcium"],nom:"Acide lactique et lactates (E270, E325 à E327)",fam:"Acidifiant, conservateur",niv:3,v:"18.12.2026",
+quoi:"Acide organique produit par fermentation (également présent dans le yaourt ou le levain) et ses sels, utilisés pour acidifier ou freiner la croissance microbienne.",
+assoc:"Aucune toxicité propre identifiée dans les cohortes épidémiologiques.",
+pourquoi:"Signal à confirmer : sa présence en tant qu'additif E270 renseigne surtout sur le procédé de conservation ou de régulation du pH.",
+fin:"Sans objet.",
+cont:"Distinction entre acide lactique issu de fermentation alimentaire traditionnelle et ajout isolé comme additif technologique."},
+
+{k:["e508","e509","e511","chlorure de potassium","chlorure de calcium","chlorure de magnesium"],nom:"Chlorures de potassium et calcium (E508, E509, E511)",fam:"Affermissant, substitut de sel",niv:3,v:"18.12.2026",
+quoi:"Sels minéraux utilisés pour affermir les légumes en conserve et les fromages, ou remplacer une partie du sel (sodium) tout en gardant un goût salé.",
+assoc:"Aucune association défavorable identifiée dans les cohortes sur les additifs.",
+pourquoi:"Signal à confirmer : sert souvent à abaisser la teneur en sodium affichée ; l'apport en potassium doit toutefois être pris en compte par les personnes souffrant d'insuffisance rénale.",
+fin:"Financement public.",
+cont:"Permet de réduire le sel (sodium) sur l'étiquette, avec parfois un léger goût métallique ou amer."},
+
+{k:["e904","gomme-laque","gomme laque","shellac"],nom:"Gomme-laque (E904)",fam:"Agent d'enrobage",niv:3,v:"18.12.2026",
+quoi:"Résine sécrétée par un insecte (Kerria lacca), utilisée pour faire briller bonbons, dragées, chocolats enrobés et certains fruits.",
+assoc:"Pas d'étude de cohorte isolant cet agent d'enrobage.",
+pourquoi:"Signal à confirmer : l'EFSA a retiré l'ancienne DJA provisoire en 2024 en attente de données analytiques et toxicologiques complémentaires.",
+fin:"Financement public (réévaluation EFSA 2024).",
+cont:"Les incertitudes portent sur la standardisation chimique du mélange et le procédé de blanchiment ou de décirage."},
+
+{k:["e952","cyclamate","cyclamates","acide cyclamique","cyclamate de sodium","cyclamate de calcium"],nom:"Cyclamates (E952)",fam:"Édulcorant",niv:3,v:"18.12.2026",
+quoi:"Édulcorants intenses de synthèse environ 30 à 50 fois plus sucrants que le sucre, souvent combinés à la saccharine dans les boissons et produits allégés.",
+assoc:"Relevés dans l'avis général de l'OMS sur les édulcorants non sucrés (associations observationnelles avec diabète de type 2 et risque cardiovasculaire) ; un métabolite (la cyclohexylamine) fait l'objet d'une surveillance toxicologique spécifique.",
+pourquoi:"Signal à confirmer : la conversion en cyclohexylamine varie fortement d'un individu à l'autre selon le microbiote intestinal, et la réévaluation EFSA post-2009 reste attendue.",
+fin:"Financements publics.",
+cont:"Même réserve de causalité inverse que pour les autres édulcorants ; interdit aux États-Unis depuis 1969 mais autorisé avec limites dans l'Union européenne."},
+
+{k:["e954","saccharine","saccharines","saccharinate"],nom:"Saccharines (E954)",fam:"Édulcorant",niv:3,v:"18.12.2026",
+quoi:"Le plus ancien édulcorant de synthèse intense (300 à 500 fois plus sucrant que le sucre), fréquent dans les boissons light et édulcorants de table.",
+assoc:"Incluse dans l'analyse de l'OMS sur les édulcorants non sucrés ; la toxicité rénale observée anciennement chez le rat mâle à très forte dose a été jugée non transposable à l'humain.",
+pourquoi:"Signal à confirmer : exposition inférieure à la DJA relevée en 2024 par l'EFSA, mais recommandation générale de prudence de l'OMS sur l'usage prolongé des édulcorants.",
+fin:"Financement public.",
+cont:"Réévaluation EFSA de novembre 2024 rassurante sur la toxicité directe, tout en maintenant la réserve de l'OMS sur le contrôle du poids."},
+
+{k:["e961","neotame"],nom:"Néotame (E961)",fam:"Édulcorant",niv:3,v:"18.12.2026",
+quoi:"Édulcorant intense dérivé de l'aspartame, plusieurs milliers de fois plus sucrant que le sucre.",
+assoc:"Peu présent dans les cohortes historiques par rapport à l'aspartame ; relève de la recommandation générale de l'OMS sur les édulcorants non sucrés.",
+pourquoi:"Signal à confirmer : très faible quantité employée dans les recettes, mais manque de recul épidémiologique propre.",
+fin:"Financement public.",
+cont:"Ne libère quasiment pas de phénylalanine aux doses d'usage comparé à l'aspartame."}
 ];
 
 const MARQUEURS=[
@@ -352,5 +422,15 @@ const ROLES={
 "e960":"Remplace tout ou partie du sucre à faible dose tout en permettant de mettre en avant une origine végétale (« stévia ») sur l'emballage.",
 "e210":"Prolonge fortement la durée de conservation des boissons et sauces acides à température ambiante.",
 "e500":"Fait lever rapidement et de façon régulière les pâtes de biscuiterie et boulangerie industrielle, ou corrige l'acidité.",
-"e551":"Garantit un écoulement fluide des poudres dans les machines d'ensachage et évite le mottage durant le stockage."
+"e551":"Garantit un écoulement fluide des poudres dans les machines d'ensachage et évite le mottage durant le stockage.",
+"e476":"Réduit fortement la viscosité du chocolat fondu pour faciliter le moulage et l'enrobage, tout en diminuant la part de beurre de cacao nécessaire.",
+"e410":"Stabilise les crèmes glacées en limitant les cristaux de glace et épaissit desserts et sauces sans ajout de crème ou d'œufs.",
+"e418":"Maintient en suspension le cacao ou les sels minéraux dans les boissons végétales sans séparation de phase.",
+"e422":"Retient l'eau pour garder moelleux sur plusieurs mois gâteaux industriels, barres et confiseries sans durcir ni moisir.",
+"e270":"Abaisse rapidement et régulièrement le pH des sauces, conserves ou pains industriels pour stabiliser le goût et prolonger la conservation.",
+"e508":"Remplace une part du sel de cuisine (sodium) dans les recettes « à teneur réduite en sel » tout en préservant l'effet exhausteur et conservateur, ou affermit légumes et fromages.",
+"e904":"Donne un aspect brillant et protecteur aux bonbons, dragées et fruits cirés pour prolonger leur aspect neuf en rayon.",
+"e952":"Apporte un goût sucré sans calories à très bas coût ; masque l'amertume de la saccharine lorsqu'ils sont mélangés.",
+"e954":"Apporte une saveur sucrée intense et stable à la chaleur pour un coût minime, permettant l'allégation « sans sucres ».",
+"e961":"Sucre intensément à dose infime tout en restant stable à la cuisson et au stockage acide."
 };

@@ -1,5 +1,5 @@
 function norm(s){return s.toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'").replace(/\s+/g," ")}
-function codes(t){const s=new Set();let m;const r=/\be(\s?-?\s?)(\d{3,4})\s?([a-z]{1,2})?\b/g;while((m=r.exec(t))!==null){const avant=t.slice(Math.max(0,m.index-12),m.index),apres=t.slice(m.index+m[0].length);if(/\bvitamine\s+$/.test(avant))continue;if(m[1].trim()===""&&/^\s/.test(m[1])&&/^\s*(mg|g|ug|ui|%)\b/.test(apres))continue;s.add("e"+m[2]);if(m[3])s.add("e"+m[2]+m[3])}return s}
+function codes(t){const s=new Set();let m;const r=/\be(\s?-?\s?)(\d{3,4})(?:\s?([a-f]|i{1,3}|iv|vi{0,2}|v))?\b/g;while((m=r.exec(t))!==null){const avant=t.slice(Math.max(0,m.index-12),m.index),apres=t.slice(m.index+m[0].length);if(/\bvitamine\s+$/.test(avant))continue;if(m[1].trim()===""&&/^\s/.test(m[1])&&/^\s*(mg|g|ug|ui|%)\b/.test(apres))continue;s.add("e"+m[2]);if(m[3])s.add("e"+m[2]+m[3])}return s}
 function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 function hit(entry,t,cs){const s=entry&&entry.k&&entry.k[0]==="e220"?t.replace(/\bcaramel\s+(?:au|de)\s+sulfites?(?:\s+d'ammonium|\s+caustique)?\b/g," "):t;for(const k of entry.k){if(/^e\d/.test(k)){if(cs.has(k))return k}else if(new RegExp("(?:^|[^a-z0-9])"+escRe(k)+"s?(?:$|[^a-z0-9])").test(s))return k}return null}
 
@@ -112,7 +112,11 @@ function enjeuxDe(o){
    ne transmet jamais ses étiquettes à ses codes : seule une entrée ENJ_CODE le fait. */
 function enjeuxPourCode(code,ficheDuCode){
   const c=String(code).toLowerCase();
-  if(typeof ENJ_CODE!=="undefined"&&ENJ_CODE[c])return ENJ_CODE[c];
+  const base=c.replace(/(?:iii|ii|iv|i)$/,"");
+  if(typeof ENJ_CODE!=="undefined"){
+    if(ENJ_CODE[c])return ENJ_CODE[c];
+    if(base!==c&&ENJ_CODE[base])return ENJ_CODE[base];
+  }
   if(!ficheDuCode||typeof ENJEUX==="undefined")return [];
   const e=ENJEUX[ficheDuCode.k[0]];
   if(!e||e.het)return [];
@@ -135,6 +139,7 @@ function blocEnjeu(o){
 function fiche(o,i){
   const n=NIV[o.niv];
   const ej=enjeuxDe(o);
+  const role=(typeof ROLES!=="undefined"&&o.k&&ROLES[o.k[0]])?ROLES[o.k[0]]:"";
   const lgn=(ej&&ej.enj.length)?'<span class="fe">En jeu : '+ej.enj.map(esc).join(" &middot; ")+"</span>":"";
   return `<article class="f f${o.niv}">
   <button class="fh" aria-expanded="false" data-i="${i}">
@@ -144,6 +149,7 @@ function fiche(o,i){
   </button>
   <div class="fb" hidden>
     <h4>Ce que c'est</h4><p>${esc(o.quoi)}</p>
+    ${role?`<h4>À quoi cela sert au fabricant</h4><p>${esc(role)}</p>`:""}
     ${blocEnjeu(o)}
     <h4>Ce qui est associé</h4><p>${esc(o.assoc)}</p>
     <h4>Pourquoi ce niveau</h4><p>${esc(o.pourquoi)}</p>
