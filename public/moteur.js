@@ -36,7 +36,7 @@ function pied_fiche(o){
 }
 const NIV={1:{t:"Établi",c:"n1",d:"reconnu par une autorité publique"},2:{t:"Convergent",c:"n2",d:"plusieurs types de preuves concordent"},3:{t:"Signal à confirmer",c:"n3",d:"une seule étude ou données précliniques"}};
 
-function plus(t,c){return '<details class="plus"><summary>'+t+'</summary><div class="dc">'+c+"</div></details>"}
+function plus(t,c,cls){return '<details class="plus'+(cls?" "+cls:"")+'"><summary>'+t+'</summary><div class="dc">'+c+"</div></details>"}
 function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 
 const SUCRES_TXT=[

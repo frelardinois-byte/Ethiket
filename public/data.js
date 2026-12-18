@@ -247,7 +247,7 @@ assoc:"Pas d'effet propre démontré au-delà de leur nature de sucres ajoutés.
 pourquoi:"Signal à confirmer comme marqueurs spécifiques. En revanche, comme sucres ajoutés, leur effet est bien établi, et c'est le Nutri-Score sur l'emballage qui en rend compte le plus fidèlement.",
 fin:"Financement public.",cont:"Le bon indicateur ici reste la teneur totale en sucres, pas la présence de telle ou telle forme."},
 
-{k:["arome","aromes","arome naturel","aromes naturels","extrait d'arome"],nom:"Arômes",niv:3,v:"15.12.2026",
+{k:["arome","aromes","arome naturel","aromes naturels","extrait d'arome","vanilline","ethylvanilline"],nom:"Arômes",niv:3,v:"15.12.2026",
 quoi:"Préparations aromatisantes, naturelles ou de synthèse, dont la fonction est de recréer un goût. C'est le marqueur d'ultra-transformation le plus fréquent dans les rayons.",
 assoc:"Dans la cohorte britannique de 186 744 personnes suivies onze ans, la catégorie des arômes est associée à un risque de mortalité supérieur de 20 % chez les plus exposés.",
 pourquoi:"Signal à confirmer. Une seule cohorte, et la présence des arômes y est estimée plutôt que relevée. La mention arôme couvre par ailleurs des centaines de substances différentes, ce qui interdit toute conclusion précise.",

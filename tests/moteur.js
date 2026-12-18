@@ -66,5 +66,8 @@ check("analyseListe détecte blé, soja, œufs, E220",
   aList.allerg.includes("Sulfites"),
   aList.allerg.join(", "));
 
+const rVan = g.analyse("Sucre, huile de palme, noisettes, vanilline");
+check("vanilline détectée dans Arômes", rVan.mar.some(x => x.nom === "Arômes"), rVan.mar.map(x => x.nom).join(", "));
+
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);

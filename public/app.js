@@ -588,7 +588,7 @@ function blocNutrition(p,r){
 
   const repHtml=ingRaw?('<div class="ingraw">'+esc(ingRaw)+'</div>'+blocReperesListe(ingRaw))
     :'<p class="muted">Liste brute des ingrédients non renseignée dans Open Food Facts.</p>';
-  h+=plus("Liste brute des ingrédients et ordre par poids",repHtml);
+  h+=plus("Liste brute des ingrédients et ordre par poids",repHtml,"completopen");
   h+=plus("Comprendre NOVA, marqueurs et preuve scientifique",
     "<p>Le groupe NOVA vient d'Open Food Facts ; les marqueurs (additifs, arômes, maltodextrine, amidons modifiés, sucres fractionnés) sont repérés par Ethiket dans la liste d'ingrédients. Selon la règle NOVA, un seul marqueur correspond en principe au groupe 4.</p>"
     +"<p>L'ANSES estime que ces classifications ne peuvent pas être traduites directement en niveau de risque sanitaire. Les études citées ici portent sur l'alimentation entière dans la durée, et la dose d'additifs reste inconnue.</p>"
@@ -1048,7 +1048,7 @@ function blocEthique(p){
   if(trouves.length){
     h+=plus("Détail des labels relevés ("+trouves.length+")",
       '<p class="muted" style="margin-bottom:8px">Un label certifie un périmètre précis, jamais une entreprise entière.</p>'
-      +trouves.map((o,j)=>ficheLabel(o,j)).join(""));
+      +trouves.map((o,j)=>ficheLabel(o,j)).join(""),"completopen");
   }
   if(occ){
     h+=plus("Cadre juridique sur l'origine ("+esc(occ.titre)+")","<p>"+esc(occ.juridique)+"</p>");
@@ -1299,6 +1299,25 @@ function blocLimites(){
     +"</ul></section>";
 }
 
+function blocModeBar(avecScan){
+  const scanBtn=avecScan
+    ?'<button type="button" class="modebar-scan" id="quickscan" aria-label="Scanner un autre produit"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M7 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scanner</span></button>'
+    :"";
+  return '<div class="modebar" role="region" aria-label="Affichage rapide ou complet">'
+    +'<div class="modebar-seg" role="group" aria-label="Niveau de détail">'
+    +'<button type="button" class="modebar-btn" data-setmode="rapide" aria-pressed="true">Vue rapide</button>'
+    +'<button type="button" class="modebar-btn" data-setmode="complet" aria-pressed="false">Tout afficher</button>'
+    +'</div>'
+    +scanBtn
+    +'</div>';
+}
+function blocModeFoot(){
+  return '<div class="modefoot">'
+    +'<button type="button" class="b2 bsec rapideonly" data-setmode="complet">Tout afficher (dossiers, origine, coût 100 kcal et détails)</button>'
+    +'<button type="button" class="b2 bsec completonly" data-setmode="rapide">Revenir en Vue rapide (l\'essentiel en bref)</button>'
+    +'</div>';
+}
+
 function blocAlerteUltra(p,r,sansIng){
   const nv=Number(p.nova_group)||0;
   const tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv);
@@ -1313,7 +1332,6 @@ function blocAlerteUltra(p,r,sansIng){
       +(!sansIng&&n?n+' marqueur'+(n>1?'s':'')+' repéré'+(n>1?'s':'')+' : '+esc(noms)+'.'
         :(sansIng?'Liste d\'ingrédients absente pour détailler les marqueurs.':'Classé groupe 4 dans Open Food Facts.'))+'</p>'
       +(bio?'<p class="upf-m">Faux ami : produit certifié bio mais ultra-transformé (le bio porte sur la culture agricole, pas sur la transformation).</p>':'')
-      +'<a href="#bloc-nut" class="upf-jump">Voir détail NOVA et additifs</a>'
       +'</div>';
   }
   if(!sansIng&&n>0){
@@ -1321,7 +1339,6 @@ function blocAlerteUltra(p,r,sansIng){
       +'<p class="upf-t"><span class="pa pa-n2" aria-hidden="true"></span>'+n+' marqueur'+(n>1?'s':'')+' d\'ultra-transformation repéré'+(n>1?'s':'')+'</p>'
       +'<p class="upf-m">'+(nv?'Open Food Facts indique NOVA '+nv+', mais ':'NOVA non calculé, mais ')
       +'Ethiket repère : '+esc(noms)+'.</p>'
-      +'<a href="#bloc-nut" class="upf-jump">Voir détail NOVA et additifs</a>'
       +'</div>';
   }
   if(sansIng){
@@ -1364,7 +1381,7 @@ function rendreProduit(p){
   const nom=p.product_name_fr||p.product_name||"Produit sans nom",
         r=analyse(texteIng(p)),
         sansIng=!(p.ingredients_text_fr||p.ingredients_text);
-  let h=blocEnqueteBilan(p);
+  let h=blocModeBar(true)+blocEnqueteBilan(p);
 
   const mk=[p.brands,p.quantity].filter(Boolean).join(" · ");
   const autrePanier=panierLire().slice().reverse().find(x=>x.code&&x.code!==p.code);
@@ -1378,7 +1395,6 @@ function rendreProduit(p){
     +'<button type="button" class="b2" id="addpan">Ajouter au panier</button>'
     +(autrePanier?'<button type="button" class="b2 bsec" id="cmpdirect" data-code="'+esc(autrePanier.code)+'">Comparer à '+esc(autrePanier.nom.slice(0,22))+"</button>":"")
     +'<button type="button" class="b2 bsec" id="copier">Copier le résumé</button>'
-    +'<button type="button" class="b2 bsec" id="rescanbtn">Autre scan</button>'
     +"</div>";
   h+="</section>";
 
@@ -1395,6 +1411,7 @@ function rendreProduit(p){
   h+=blocOrigine(p);
   h+=blocPrix(p);
   h+=pied(p);
+  h+=blocModeFoot();
   h+=blocLimites();
   poser(h);
 }
@@ -1424,7 +1441,7 @@ let TXT_ITEMS=[],TRANS_ITEMS=[];
 function rendreTexte(txt){
   const r=analyse(txt),tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv),n=tous.length;
   TXT_ITEMS=tous;TRANS_ITEMS=[];
-  let h="";
+  let h=n>0?blocModeBar(true):"";
   const rep=blocReperesListe(txt);
   if(n===0)h+='<section class="bloc b-trans" id="bloc-trans"><h2>Aucun marqueur repéré</h2>'+rep+'<p class="muted">Cette liste ne contient aucun additif ni ingrédient d\'usage industriel que l\'application sache reconnaître. Cela ne veut pas dire que le produit soit peu transformé : la liste peut être incomplète, mal recopiée, ou contenir une formulation non encore couverte.</p></section>';
   else {
@@ -1444,6 +1461,7 @@ function rendreTexte(txt){
     h+="</section>";
   }
   h+=pied(null);
+  if(n>0)h+=blocModeFoot();
   h+=blocLimites();
   poser(h);
 }
@@ -1603,14 +1621,6 @@ function brancherProduit(p,id){
       if(c.length>=8&&p.code)comparerProduits(p.code,c);
     });
   }
-  const rs=document.getElementById("rescanbtn");
-  if(rs){
-    rs.addEventListener("click",()=>{
-      stopScan();
-      window.scrollTo({top:0,behavior:"smooth"});
-      startScan();
-    });
-  }
   chargerAlts(p,id);
 }
 
@@ -1627,12 +1637,54 @@ function appliquerMode(){
   if(r)r.checked=true;
   const h=document.getElementById("segh");
   if(h)h.textContent=MODE_AIDE[m];
+  document.querySelectorAll('#res [data-setmode]').forEach(b=>{
+    if(b.classList.contains("modebar-btn")){
+      b.setAttribute("aria-pressed",b.dataset.setmode===m?"true":"false");
+    }
+  });
   document.querySelectorAll('#res details.plus.completopen').forEach(d=>{d.open=(m==="complet")});
 }
-function choisirMode(v){
+function choisirMode(v,triggerEl){
   const nv=v==="complet"?"complet":"rapide";
+  const dansFoot=Boolean(triggerEl&&triggerEl.closest&&triggerEl.closest(".modefoot"));
+  const dansBar=Boolean(triggerEl&&triggerEl.closest&&triggerEl.closest(".modebar"));
+  let anchor=null,oldTop=0;
+  if(dansBar){
+    const bar=document.querySelector("#res .modebar");
+    const seuil=(bar?bar.getBoundingClientRect().bottom:60)+8;
+    const blocs=Array.from(document.querySelectorAll("#res .bloc"));
+    anchor=blocs.find(b=>{
+      const rc=b.getBoundingClientRect();
+      return rc.height>0&&rc.bottom>seuil;
+    })||null;
+    if(anchor)oldTop=anchor.getBoundingClientRect().top;
+  }else if(dansFoot&&nv==="rapide"){
+    anchor=document.querySelector("#res .modefoot");
+    if(anchor)oldTop=anchor.getBoundingClientRect().top;
+  }
   try{localStorage.setItem("ethiket-mode",nv)}catch(e){}
   appliquerMode();
+  if(dansFoot&&nv==="complet"){
+    const cible=document.querySelector("#res .b-ori")||document.querySelector("#res .b-ent .completopen")||document.querySelector("#res .fichw");
+    if(cible&&cible.getBoundingClientRect().height>0)cible.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  if(anchor){
+    let rc=anchor.getBoundingClientRect();
+    if(rc.height===0){
+      const blocsVis=Array.from(document.querySelectorAll("#res .bloc")).filter(b=>b.getBoundingClientRect().height>0);
+      anchor=blocsVis.length?blocsVis[blocsVis.length-1]:null;
+      if(anchor){
+        const bar=document.querySelector("#res .modebar");
+        oldTop=(bar?bar.getBoundingClientRect().bottom:60)+12;
+        rc=anchor.getBoundingClientRect();
+      }
+    }
+    if(anchor){
+      const delta=rc.top-oldTop;
+      if(Math.abs(delta)>2)window.scrollBy(0,delta);
+    }
+  }
 }
 
 function labelsMatches(p){
@@ -1765,6 +1817,17 @@ async function comparerProduits(codeA,codeB){
 }
 
 document.addEventListener("click",e=>{
+  const sm=e.target.closest&&e.target.closest("#res [data-setmode]");
+  if(sm){
+    choisirMode(sm.dataset.setmode,sm);
+    return;
+  }
+  if(e.target.closest&&e.target.closest("#quickscan")){
+    stopScan();
+    window.scrollTo({top:0,behavior:"smooth"});
+    startScan();
+    return;
+  }
   if(e.target.closest&&e.target.closest("#histclr")){
     try{localStorage.removeItem("ethiket-historique");localStorage.removeItem("ethiket-prod-cache")}catch(err){}
     majHistorique();
