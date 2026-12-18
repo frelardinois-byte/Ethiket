@@ -1,4 +1,4 @@
-function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'").replace(/\s+/g," ")}
+function norm(s){return s.toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'").replace(/\s+/g," ")}
 function codes(t){const s=new Set();let m;const r=/\be(\s?-?\s?)(\d{3,4})\s?([a-z]{1,2})?\b/g;while((m=r.exec(t))!==null){const avant=t.slice(Math.max(0,m.index-12),m.index),apres=t.slice(m.index+m[0].length);if(/\bvitamine\s+$/.test(avant))continue;if(m[1].trim()===""&&/^\s/.test(m[1])&&/^\s*(mg|g|ug|ui|%)\b/.test(apres))continue;s.add("e"+m[2]);if(m[3])s.add("e"+m[2]+m[3])}return s}
 function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 function hit(entry,t,cs){const s=entry&&entry.k&&entry.k[0]==="e220"?t.replace(/\bcaramel\s+(?:au|de)\s+sulfites?(?:\s+d'ammonium|\s+caustique)?\b/g," "):t;for(const k of entry.k){if(/^e\d/.test(k)){if(cs.has(k))return k}else if(new RegExp("(?:^|[^a-z0-9])"+escRe(k)+"s?(?:$|[^a-z0-9])").test(s))return k}return null}
@@ -32,12 +32,73 @@ function dateAncienne(v,jours){
 function pied_fiche(o){
   const d=(o&&o.v)?o.v:DATE_VERIF;
   const anc=dateAncienne(d,366)?" (vérification ancienne, plus d'un an)":"";
-  return '<p class="vfd">Vérifié le '+esc(d)+anc+' &middot; <a href="'+LIEN_ERREUR+'" rel="noopener">signaler une erreur</a></p>';
+  return '<p class="vfd">Vérifié le '+esc(d)+anc+' &middot; <a href="'+LIEN_ERREUR+'" target="_blank" rel="noopener noreferrer">signaler une erreur</a></p>';
 }
 const NIV={1:{t:"Établi",c:"n1",d:"reconnu par une autorité publique"},2:{t:"Convergent",c:"n2",d:"plusieurs types de preuves concordent"},3:{t:"Signal à confirmer",c:"n3",d:"une seule étude ou données précliniques"}};
 
 function plus(t,c){return '<details class="plus"><summary>'+t+'</summary><div class="dc">'+c+"</div></details>"}
 function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+
+const SUCRES_TXT=[
+  ["sucre","sucre"],
+  ["dextrose","dextrose"],
+  ["sirop de glucose-fructose","sirop de glucose-fructose"],
+  ["sirop de glucose","sirop de glucose"],
+  ["sirop de fructose","sirop de fructose"],
+  ["sucre inverti","sucre inverti"],
+  ["maltodextrine","maltodextrine"],
+  ["sirop de mais","sirop de maïs"],
+  ["jus concentre","jus concentré"],
+  ["miel","miel"],
+  ["fructose","fructose"]
+];
+const ALLERG_TXT=[
+  ["Gluten (céréales)",/\b(ble|froment|seigle|orge|avoine|epeautre|kamut|gluten)\b/],
+  ["Lait / lactose",/\b(lait|lactose|beurre|creme|fromage|lactoserum|caseine|caseinate|petit-lait|yaourt)\b/],
+  ["Œufs",/\b(oeuf|oeufs|albumine|blanc d'oeuf|jaune d'oeuf)\b/],
+  ["Arachides",/\b(arachide|arachides|cacahuete|cacahuetes)\b/],
+  ["Fruits à coque",/\b(noisette|noisettes|amande|amandes|noix|pistache|pistaches|cajou|pecan|macadamia)\b/],
+  ["Soja",/\b(soja)\b/],
+  ["Poissons",/\b(poisson|poissons|cabillaud|saumon|thon|anchois|sardine)\b/],
+  ["Crustacés",/\b(crustace|crustaces|crevette|crevettes|crabe|homard|langoustine)\b/],
+  ["Mollusques",/\b(mollusque|mollusques|moule|moules|huitre|huitres|calmar|seiche|poulpe)\b/],
+  ["Céleri",/\b(celeri)\b/],
+  ["Moutarde",/\b(moutarde)\b/],
+  ["Graines de sésame",/\b(sesame)\b/],
+  ["Lupin",/\b(lupin)\b/],
+  ["Sulfites",/\b(sulfite|sulfites|anhydride sulfureux|dioxyde de soufre|metabisulfite|e22[0-8])\b/]
+];
+function splitIngTop(raw){
+  const s=String(raw||"").trim();
+  if(!s)return [];
+  const items=[];
+  let cur="",depth=0;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(ch==="("||ch==="[")depth++;
+    else if((ch===")"||ch==="]")&&depth>0)depth--;
+    if((ch===","||ch===";")&&depth===0){
+      const t=cur.trim().replace(/\.$/,"");
+      if(t)items.push(t);
+      cur="";
+    }else cur+=ch;
+  }
+  const last=cur.trim().replace(/\.$/,"");
+  if(last)items.push(last);
+  return items;
+}
+function analyseListe(raw){
+  const items=splitIngTop(raw),t=norm(raw);
+  const sucres=[];
+  let scanT=t;
+  for(const [k,lbl] of SUCRES_TXT){
+    const re=new RegExp("(?:^|[^a-z0-9])"+escRe(k)+"s?(?:$|[^a-z0-9])");
+    if(re.test(scanT)){sucres.push(lbl);scanT=scanT.replace(re," ")}
+  }
+  const allerg=[];
+  for(const [lbl,re] of ALLERG_TXT){if(re.test(t))allerg.push(lbl)}
+  return {nbIng:items.length,premiers:items.slice(0,3),sucres:sucres,allerg:allerg};
+}
 
 /* ---- Second axe : ce qui est en jeu. Jamais fusionné avec le niveau de preuve. ---- */
 function enjeuxDe(o){

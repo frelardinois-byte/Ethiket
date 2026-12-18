@@ -13,10 +13,10 @@
 @media(prefers-color-scheme:dark){:root{--bg:#1c1410;--card:#2a1f19;--ink:#f4e6d4;--ink2:#d6c2ae;--ink3:#baa692;--line:#463529;--lien:#e0c08a;--accb:#332820;--bord:#5c372d;--briq:#b3382c;--oliv:#555642;--orng:#e07a38}}
 *{box-sizing:border-box;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px 56px}
-.w{max-width:640px;margin:0 auto}
+.w{max-width:740px;margin:0 auto}
 h1,h2,h3{text-wrap:balance}
 header{padding:24px 0 14px;text-align:center}
-h1{display:inline-flex;align-items:center;gap:11px;font-family:"Poppins",system-ui,sans-serif;font-weight:600;font-size:32px;letter-spacing:-.022em;background:var(--bord);color:var(--cream);padding:11px 22px 13px;border-radius:8px;margin:0}
+h1{display:inline-flex;align-items:center;gap:11px;font-family:"Poppins",system-ui,sans-serif;font-weight:600;font-size:32px;letter-spacing:-.022em;background:var(--bord);color:var(--cream);padding:11px 22px 13px;border-radius:8px;margin:0;max-width:100%}
 h1 .mk{width:42px;height:33px;flex:none;display:block}
 .devise{font-style:italic;font-weight:600;font-size:16.5px;margin:14px auto 0;max-width:34ch}
 .band{display:flex;gap:4px;max-width:160px;height:5px;margin:13px auto 0}
@@ -26,8 +26,9 @@ h1 .mk{width:42px;height:33px;flex:none;display:block}
 .band span:nth-child(3){background:var(--briq)}
 .band span:nth-child(4){background:var(--orng)}
 .topnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:16px 0 0;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14.5px}
-.topnav a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font-weight:500}
+.topnav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}
 .topnav a:hover{text-decoration:underline;text-underline-offset:3px}
+.topnav a[aria-current="page"]{font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .avert{background:var(--briq);color:var(--cream);border-radius:8px;padding:16px 18px;margin:18px 0 0}
 .avert b{display:block;margin-bottom:6px;font-size:16px}
 .avert p{margin:0;font-size:15px;line-height:1.55}
@@ -59,7 +60,8 @@ a{color:var(--lien)}
 <p class="devise">Le travail agricole, ce qu'une juridiction a établi</p>
 <div class="band" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 <nav class="topnav" aria-label="Navigation">
-<a href="./">&larr; Retour à l'application</a>
+<a href="./">Analyser un produit</a>
+<a href="filieres.html" aria-current="page">Le travail agricole</a>
 <a href="incertitudes.html">Ce qu'Ethiket ne sait pas</a>
 </nav>
 </header>
@@ -84,7 +86,7 @@ a{color:var(--lien)}
 </div>
 
 <p class="ret"><a href="./">&larr; Retour à l'application</a></p>
-<p class="cr">Ethiket &middot; <a href="https://github.com/frelardinois-byte/Ethiket/blob/main/CHARTE.md">charte éditoriale</a> &middot; <a href="incertitudes.html">ce que l'application ne sait pas</a> &middot; textes sous licence CC BY-SA 4.0</p>
+<p class="cr">Ethiket &middot; <a href="https://github.com/frelardinois-byte/Ethiket/blob/main/CHARTE.md" target="_blank" rel="noopener noreferrer">charte éditoriale</a> &middot; <a href="incertitudes.html">ce que l'application ne sait pas</a> &middot; textes sous licence CC BY-SA 4.0</p>
 </div>
 </body>
 </html>

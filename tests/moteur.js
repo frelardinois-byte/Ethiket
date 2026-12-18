@@ -6,7 +6,7 @@ const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + fs.readFileSync("public/enjeux.js", "utf8") + "\n"
   + fs.readFileSync("public/moteur.js", "utf8") + "\n"
   + fs.readFileSync("public/app.js", "utf8").match(/function qteGrammes\(q\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, qteGrammes, pied_fiche, dateAncienne})";
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, pied_fiche, dateAncienne})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -51,6 +51,20 @@ check("dateAncienne détecte >1 an (FR)", g.dateAncienne("15 décembre 2024") ==
 check("dateAncienne récente -> false", g.dateAncienne("17.12.2026") === false, g.dateAncienne("17.12.2026"));
 check("pied_fiche reprend la date de la fiche", g.pied_fiche({ v: "17.12.2026" }).includes("17.12.2026"), g.pied_fiche({ v: "17.12.2026" }));
 check("pied_fiche signale fiche expirée", g.pied_fiche({ v: "01.01.2024" }).includes("vérification ancienne"), g.pied_fiche({ v: "01.01.2024" }));
+
+// 5. Analyse pédagogique de la liste (ordre, sucres fractionnés, allergènes dont ligatures)
+const ingComplexe = "Farine de blé, chocolat noir (pâte de cacao, sucre, beurre de cacao, émulsifiant : lécithine de soja), œufs entiers, sirop de glucose-fructose, dextrose, sel, E220";
+const items = g.splitIngTop(ingComplexe);
+check("splitIngTop respecte les parenthèses", items.length === 7 && items[1].startsWith("chocolat noir ("), `len=${items.length}`);
+const aList = g.analyseListe(ingComplexe);
+check("analyseListe compte 7 ingrédients", aList.nbIng === 7 && aList.premiers.length === 3, `nb=${aList.nbIng}`);
+check("analyseListe détecte >= 2 sucres séparés", aList.sucres.length >= 2, aList.sucres.join(", "));
+check("analyseListe détecte blé, soja, œufs, E220",
+  aList.allerg.includes("Gluten (céréales)") &&
+  aList.allerg.includes("Soja") &&
+  aList.allerg.includes("Œufs") &&
+  aList.allerg.includes("Sulfites"),
+  aList.allerg.join(", "));
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);
