@@ -16,6 +16,22 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Les deux cas où une autorité a agi étaient les moins visibles.** Le dioxyde
+de titane E171, dont l'autorisation a été retirée dans l'Union (règlement
+(UE) 2022/63), et les six colorants qui portent une mention obligatoire sur
+l'emballage (règlement (CE) n° 1333/2008, annexe V) étaient fondus dans la
+fiche « Autres colorants ». Ils ont désormais chacun leur fiche, et leur
+décision d'autorité s'affiche, sans couleur, en vue rapide. Leur niveau de
+preuve reste « signal à confirmer » : pour l'E171, aucune donnée humaine
+(EFSA, 6 mai 2021) ; pour les six colorants, un essai que l'EFSA a jugé
+limité (mars 2008). L'interdiction et l'avertissement sont des décisions de
+précaution, affichées comme telles, et non des preuves d'un effet.
+L'étiquette « Cancer » est retirée de l'E171 : l'EFSA a dit qu'une
+préoccupation de génotoxicité ne pouvait pas être écartée, et non qu'elle
+était établie. *Origine : relecture interne, vérifiée sur l'avis de l'EFSA
+de 2021, le règlement (UE) 2022/63, l'avis de l'EFSA de 2008 et l'article de
+McCann et al. (2007).*
+
 **Trois signaux d'une seule étude s'affichaient au rang d'un fait établi.**
 Une confiture « fraises, sucre, pectine, acide citrique, acide ascorbique »
 affichait trois pastilles, présentées comme une charcuterie aux nitrites. Le

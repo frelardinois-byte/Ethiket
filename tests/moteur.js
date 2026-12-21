@@ -11,7 +11,7 @@ const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + appSrc.match(/function estBoisson\(p\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function dedupAddTags\(rawTags\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function resumePhraseEnjeu\(txt\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode, enjeuxDe, etiquettesLigne, rangerMarqueurs, porteurs})";
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode, enjeuxDe, etiquettesLigne, rangerMarqueurs, porteurs, decisionDe, ENJEUX: (typeof ENJEUX!=='undefined'?ENJEUX:null)})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -146,8 +146,8 @@ const car150 = enjDe("Eau, E150a")[0];
 check("E150a : pas « Dose dépassée »", !car150.enj.includes("Dose dépassée"), car150.enj.join(", "));
 const e133 = enjDe("Sucre, E133")[0];
 check("E133 : ANSES non hérité d'un autre code", e133.anses === false, "anses=" + e133.anses);
-const mix = g.etiquettesLigne(enjDe("Bonbon : E129, E133")[0]);
-check("plusieurs codes : étiquette accolée au code", /E129 : [^·]*enfant/.test(mix) && /E133 : Dose dépassée/.test(mix), mix);
+const mix = g.etiquettesLigne(enjDe("Bonbon : E132, E133")[0]);
+check("plusieurs codes : étiquette accolée au code", /E132 : Dose non dépassée/.test(mix) && /E133 : Dose dépassée/.test(mix), mix);
 const nitr = enjDe("Porc, sel, nitrite de sodium")[0];
 check("fiche simple inchangée (nitrites)", nitr.enj.length > 0, "aucune étiquette");
 
@@ -172,6 +172,27 @@ const hCh = g.rangerMarqueurs(charcut);
 check("charcuterie : nitrites en tête, hors ligne repliée", /data-niv="1"/.test(hCh.split("<details")[0]) && /1 marqueur établi ou convergent/.test(hCh), hCh.slice(0, 160));
 const deuxCodes = [{ niv: 1, nom: "Nitrites (E249, E250)", html: "<b>E249</b>" }, { niv: 1, nom: "Nitrites (E249, E250)", html: "<b>E250</b>" }];
 check("deux codes d'une fiche : un seul marqueur compté", /1 marqueur établi ou convergent/.test(g.rangerMarqueurs(deuxCodes)), g.rangerMarqueurs(deuxCodes).slice(0, 80));
+
+/* --- Les décisions d'autorité restent visibles en vue rapide ----------------
+   Le dioxyde de titane E171, dont l'autorisation a été retirée, et les six
+   colorants à mention obligatoire étaient enfouis dans « Autres colorants ».
+   Ils ont leur fiche, gardent un niveau 3 (aucun effet établi chez l'humain),
+   et leur décision d'autorité s'affiche hors de la ligne repliée. */
+const itemsDec = (txt) => { const r = g.analyse(txt);
+  return [...r.add, ...r.mar].map((o, i) => ({ niv: o.niv, nom: o.nom, dec: g.decisionDe(o), html: '<button data-mk="' + i + '" data-nom="' + o.nom + '"></button>' })); };
+const bonbon = itemsDec("Sucre, sirop de glucose, colorants : E171, E129, E133, arôme");
+const hB = g.rangerMarqueurs(bonbon), visible = hB.split("<details")[0];
+check("E171 a sa fiche propre", bonbon.some(x => x.nom === "Dioxyde de titane (E171)"), bonbon.map(x => x.nom).join(" | "));
+check("E129 dans la fiche à mention obligatoire", bonbon.some(x => /mention obligatoire/.test(x.nom)), bonbon.map(x => x.nom).join(" | "));
+check("décision E171 visible en vue rapide", /règlement \(UE\) 2022\/63/.test(visible) && /Dioxyde de titane/.test(visible), visible.slice(0, 300));
+check("mention obligatoire visible en vue rapide", /annexe V/.test(visible) && /mention obligatoire/.test(visible), visible.slice(0, 300));
+check("E133 reste dans « Autres colorants »", bonbon.some(x => x.nom === "Autres colorants"), "");
+check("arômes restent dans la ligne repliée", !/Arômes/.test(visible), visible.slice(0, 300));
+check("E171 sans étiquette « Cancer »", !g.ENJEUX["e171"].enj.includes("Cancer"), g.ENJEUX["e171"].enj.join(", "));
+const resTio = g.resumePhraseEnjeu(g.ENJEUX["e171"].txt);
+check("résumé rapide E171 complet, sans coupure", !/…$/.test(resTio) && /sûr/.test(resTio), resTio);
+const tioNom = g.analyse("Sucre, dioxyde de titane").add.map(x => x.nom);
+check("« dioxyde de titane » en toutes lettres reconnu", tioNom.includes("Dioxyde de titane (E171)"), tioNom.join(", "));
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);

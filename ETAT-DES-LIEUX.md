@@ -133,8 +133,10 @@ sont comptés) et les fiches de groupe n'attribuent plus leurs étiquettes à
 toutes leurs substances. Restent ouverts : la phrase « les deux lectures
 divergent » et la tuile du trio comptent encore tous les additifs comme
 « marqueurs d'ultra-transformation », question NOVA à part ; les phrases
-« effet propre peu plausible » sans auteur nommé ; et la séparation de l'E171
-et des six colorants de Southampton en fiches propres.
+« effet propre peu plausible » sans auteur nommé ; la séparation de l'E171 et des six colorants de
+Southampton en fiches propres est faite (voir § 5) ; la fiche des benzoates
+reste au niveau 2 alors que son seul argument est ce même essai, jugé limité
+par l'EFSA, et doit être reprise.
 
 ### 4.4 Quatre fiches à reprendre sur le fond
 
@@ -180,10 +182,15 @@ et des six colorants de Southampton en fiches propres.
 
 **Recontrôlé sur l'avis** : E200/E202, E220, E306–E309, E407, E412, E414,
 E440, E460–E466, E471, E621, et les cohortes NutriNet sur les nitrites et
-nitrates.
+nitrates. Le 21 décembre : E171 (avis de l'EFSA du 6 mai 2021, règlement (UE)
+2022/63, avis de Santé Canada et de FSANZ de 2022), et pour les six colorants
+de Southampton l'étude elle-même (McCann et al., 2007), l'avis de l'EFSA de
+mars 2008 et la date d'application de l'annexe V (20 juillet 2010).
 
 **Non recontrôlé** : E249, E251, E331, E339, E950, E951, E955, E1404, les
-caramels E150a à E150d et les colorants E100 à E172. Les doses et dates sont
+caramels E150a à E150d et les colorants E100 à E172 (hors E171), y compris
+les doses admissibles propres à chacun des six colorants de Southampton, reprises
+telles quelles de l'ancienne fiche. Les doses et dates sont
 données telles qu'elles ont été recueillies. Vu le taux d'erreur de
 l'échantillon vérifié — trois sur huit — un contrôle exhaustif avis par avis
 reste nécessaire, et devrait être tracé dans `incertitudes.html` avec la date

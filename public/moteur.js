@@ -180,6 +180,14 @@ function blocEnjeu(o){
    doivent pas se lire au rang d'un fait établi. Les codes sans fiche sont dits
    comme tels. On range par niveau de preuve seulement, jamais par enjeu.
    items : [{niv, nom, html}], niv absent pour un code sans fiche. */
+/* Décision d'autorité attachée à une fiche (retrait d'autorisation, mention
+   obligatoire). Elle relève de « ce qui est en jeu », pas du niveau de preuve :
+   elle s'affiche sans couleur, toujours visible, et ne change pas le niveau. */
+function decisionDe(o){
+  if(!o||!o.k||typeof ENJEUX==="undefined")return "";
+  const e=ENJEUX[o.k[0]];
+  return (e&&e.dec)||"";
+}
 function porteurs(items){
   const vus=new Set(),out=[];
   for(const x of items||[])if(x&&(x.niv===1||x.niv===2)&&!vus.has(x.nom)){vus.add(x.nom);out.push(x)}
@@ -189,12 +197,18 @@ function rangerMarqueurs(items){
   items=items||[];
   if(!items.length)return "";
   const p=items.filter(x=>x.niv===1||x.niv===2),
-        c=items.filter(x=>x.niv===3),
+        d=items.filter(x=>x.niv===3&&x.dec),
+        c=items.filter(x=>x.niv===3&&!x.dec),
         sf=items.filter(x=>!x.niv),
         np=porteurs(items).length,
         nomsC=[...new Set(c.map(x=>x.nom))];
   let h='<p class="mkp"><b>'+(np?np+" marqueur"+(np>1?"s":"")+" établi"+(np>1?"s":"")+" ou convergent"+(np>1?"s":""):"Aucun marqueur établi ou convergent.")+"</b></p>";
   if(p.length)h+='<div class="adl">'+p.map(x=>x.html).join("")+"</div>";
+  if(d.length){
+    h+='<p class="mkp"><b>Décision d\'autorité</b></p>';
+    const decs=[...new Set(d.map(x=>x.dec))];
+    for(const t of decs)h+='<p class="muted mkd">'+esc(t)+'</p><div class="adl">'+d.filter(x=>x.dec===t).map(x=>x.html).join("")+"</div>";
+  }
   if(c.length){
     const t=nomsC.length+" signa"+(nomsC.length>1?"ux":"l")+" à confirmer ("+NIV[3].d+(nomsC.length>1?" chacun":"")+") : "+esc(nomsC.join(", "));
     h+=plus(t,'<div class="adl">'+c.map(x=>x.html).join("")+"</div>","completopen mk3");

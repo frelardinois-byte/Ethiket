@@ -377,7 +377,7 @@ function itemsAdditifs(p,r){
     const et=enjeuxPourCode(c,a);
     const dot=a?'<span class="pa pa-n'+a.niv+'" aria-hidden="true"></span>':"";
     const e='<span class="ade">'+(et.length?et.map(esc).join(" &middot; "):"Non renseign\u00e9")+"</span>";
-    btns.push({niv:a?a.niv:null,nom:a?a.nom:c.toUpperCase(),html:'<button type="button" class="adx adx2" data-ad="'+esc(c)
+    btns.push({niv:a?a.niv:null,nom:a?a.nom:c.toUpperCase(),dec:decisionDe(a),html:'<button type="button" class="adx adx2" data-ad="'+esc(c)
       +'" aria-expanded="false"><span class="adc">'+dot+esc(c.toUpperCase())
       +(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>"+e+"</button>"});
   }
@@ -394,7 +394,7 @@ function itemsAdditifs(p,r){
   extras.forEach((o,i)=>{
     const ej=enjeuxDe(o),tagsE=etiquettesLigne(ej);
     const dot='<span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>';
-    btns.push({niv:o.niv,nom:o.nom,html:'<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
+    btns.push({niv:o.niv,nom:o.nom,dec:decisionDe(o),html:'<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
       +'<span class="adc">'+dot+esc(o.nom)+'</span>'
       +(tagsE?'<span class="ade">'+tagsE+"</span>":"")+"</button>"});
   });
@@ -1602,7 +1602,7 @@ function bandeau(tous,n,nova){
   const items=tous.map((o,i)=>{
     const ej=enjeuxDe(o),tags=etiquettesLigne(ej);
     const dot='<span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>';
-    return {niv:o.niv,nom:o.nom,html:'<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
+    return {niv:o.niv,nom:o.nom,dec:decisionDe(o),html:'<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
       +'<span class="adc">'+dot+esc(o.nom)+'</span>'
       +(tags?'<span class="ade">'+tags+"</span>":"")+"</button>"};
   });
