@@ -150,7 +150,7 @@ jusqu'au prochain scan.
   l'additif où la question de la dose est la plus réelle.
 - ~~**Sulfites E220**~~ *(corrigé le 21 décembre, voir CORRECTIONS.md)* : les pourcentages convertissent une marge d'exposition
   en dépassement de dose, ce qui n'a pas de sens et ne figure dans aucun avis.
-- **Carraghénanes E407** : les dépassements viennent du scénario « fidèle à
+- ~~**Carraghénanes E407**~~ *(corrigé le 21 décembre, voir CORRECTIONS.md)* : les dépassements viennent du scénario « fidèle à
   la marque », nommé « scénario affiné » dans la fiche — le mot « affiné »
   désigne le raffinement des données d'usage, pas l'hypothèse de consommation.
   Et la fiche affirme une proximité avec le carraghénane dégradé que l'EFSA

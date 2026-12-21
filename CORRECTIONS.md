@@ -16,6 +16,19 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Carraghénanes (E407, E407a) : le scénario n'était pas nommé, et une
+ressemblance était présentée comme établie.** La fiche situait les
+dépassements dans « le scénario d'exposition affiné ». Or l'EFSA calcule deux
+scénarios affinés, et les dépassements viennent de celui où le consommateur
+reste « fidèle à la marque » la plus dosée d'une catégorie, que l'EFSA juge ici
+le plus réaliste. La fiche le nomme et l'explique désormais. Elle disait aussi
+la fraction de bas poids moléculaire « proche du carraghénane dégradé, connu
+pour causer des effets intestinaux inflammatoires », sans dire que l'EFSA
+tient l'identité entre les deux pour non démontrée ni que ces effets sont
+observés chez l'animal : les deux précisions sont ajoutées. *Origine :
+relecture interne, vérifiée sur l'avis de l'EFSA du 26 avril 2018 (EFSA
+Journal 16(4):5238), texte intégral.*
+
 **Sulfites (E220 à E228) : la fiche transformait une marge d'exposition en
 pourcentage de dépassement.** Elle écrivait que « le dépassement de ce qui est
 considéré comme sûr » allait « jusqu'à 12,5 % chez les enfants » et « jusqu'à
