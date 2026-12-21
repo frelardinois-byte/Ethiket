@@ -148,7 +148,7 @@ jusqu'au prochain scan.
   dépassée, là où l'EFSA parle de doses *associées à des effets indésirables*
   — l'inverse logique. Et la dose de 30 mg/kg n'est jamais affichée, sur
   l'additif où la question de la dose est la plus réelle.
-- **Sulfites E220** : les pourcentages convertissent une marge d'exposition
+- ~~**Sulfites E220**~~ *(corrigé le 21 décembre, voir CORRECTIONS.md)* : les pourcentages convertissent une marge d'exposition
   en dépassement de dose, ce qui n'a pas de sens et ne figure dans aucun avis.
 - **Carraghénanes E407** : les dépassements viennent du scénario « fidèle à
   la marque », nommé « scénario affiné » dans la fiche — le mot « affiné »

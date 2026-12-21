@@ -16,6 +16,20 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Sulfites (E220 à E228) : la fiche transformait une marge d'exposition en
+pourcentage de dépassement.** Elle écrivait que « le dépassement de ce qui est
+considéré comme sûr » allait « jusqu'à 12,5 % chez les enfants » et « jusqu'à
+60 % chez les adultes ». Ces chiffres ne figurent dans aucun avis : depuis
+2022, l'EFSA n'a plus de dose admissible pour les sulfites et raisonne en marge
+d'exposition, qui ne se convertit pas en dépassement. La fiche dit maintenant
+ce que dit l'avis : dose provisoire retirée, marge d'au moins 80 par rapport à
+38 mg/kg (effet sur un signal nerveux visuel chez le rat), marge inférieure à
+80 chez les forts consommateurs de tous les groupes sauf les adolescents,
+« préoccupation de sécurité ». Les effets sur le système nerveux sont
+précisés comme observés chez l'animal. *Origine : relecture interne, vérifiée
+sur l'avis de l'EFSA du 24 novembre 2022 (EFSA Journal 20(11):7594), résumé
+lu en texte intégral.*
+
 **Glutamates (E621 à E625) : la fiche inversait le sens d'un constat de
 l'EFSA, et taisait la dose.** Elle disait que l'exposition dépassait « la dose
 sans effet observé » chez les enfants et les tout-petits. L'EFSA dit
