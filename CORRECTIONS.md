@@ -16,6 +16,22 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Nitrites (E249, E250) : le badge « Établi » couvrait des associations qui
+ne le sont pas.** Sous ce badge, la fiche n'énumérait que la prostate (+58 %)
+et le diabète (environ +50 %), deux résultats d'une seule cohorte
+(NutriNet-Santé). Ce qui est établi, c'est le cancer colorectal : le CIRC a
+classé la viande transformée en groupe 1 en 2015, et l'ANSES a confirmé
+l'association en 2022. La fiche commence désormais par là, range la prostate
+et le diabète en « signal à confirmer », précise que le classement du CIRC
+porte sur la viande transformée et non sur les nitrites isolément, et donne
+la clé de lecture du groupe 1 (solidité des preuves, pas ampleur du risque).
+Deux phrases fausses sont retirées : « seul cas classé établi » (les huiles
+hydrogénées le sont aussi) et une recommandation de l'ANSES « aussi bas que
+raisonnablement possible », formule que l'avis n'emploie pas ; la fiche
+reprend ce que l'ANSES préconise réellement. *Origine : relecture interne,
+vérifiée sur le communiqué de l'ANSES du 12 juillet 2022 et sur les
+questions-réponses du CIRC et de l'OMS d'octobre 2015.*
+
 **Carraghénanes (E407, E407a) : le scénario n'était pas nommé, et une
 ressemblance était présentée comme établie.** La fiche situait les
 dépassements dans « le scénario d'exposition affiné ». Or l'EFSA calcule deux

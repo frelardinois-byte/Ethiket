@@ -155,7 +155,7 @@ jusqu'au prochain scan.
   désigne le raffinement des données d'usage, pas l'hypothèse de consommation.
   Et la fiche affirme une proximité avec le carraghénane dégradé que l'EFSA
   dit non démontrée.
-- **Nitrites** : le badge « Établi » couvre visuellement des associations
+- ~~**Nitrites**~~ *(corrigé le 21 décembre, voir CORRECTIONS.md)* : le badge « Établi » couvre visuellement des associations
   (prostate, diabète) qui viennent d'une seule cohorte et ne sont établies par
   personne. Il manque, pour le groupe 1 du CIRC, la clé de lecture déjà
   parfaitement écrite pour l'aspartame.
