@@ -7,9 +7,11 @@ const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + fs.readFileSync("public/enjeux.js", "utf8") + "\n"
   + fs.readFileSync("public/moteur.js", "utf8") + "\n"
   + appSrc.match(/function qteGrammes\(q\)\{[\s\S]*?\n\}/)[0] + "\n"
+  + appSrc.match(/const PAS_LIQUIDE=[^;]+;/)[0] + "\n"
+  + appSrc.match(/function estBoisson\(p\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function dedupAddTags\(rawTags\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function resumePhraseEnjeu\(txt\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode})";
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -97,6 +99,34 @@ const phr = g.resumePhraseEnjeu("Première phrase courte. Deuxième phrase déta
 check("resumePhraseEnjeu ne garde que la première phrase",
   phr === "Première phrase courte.",
   phr);
+
+/* --- Poudres jugées comme des liquides ------------------------------------
+   Open Food Facts donne les nutriments d'un cacao en poudre pour 100 g de
+   poudre. Les seuils des boissons, deux fois plus bas, ne s'y appliquent pas,
+   et l'unité affichée doit rester le gramme. */
+const boisson = t => g.estBoisson({ categories_tags: t });
+check("poudre : préparation pour boisson", boisson(["en:beverage-preparations"]) === false, "jugée liquide");
+check("poudre : boisson instantanée", boisson(["en:instant-drinks"]) === false, "jugée liquide");
+check("poudre : cacao", boisson(["en:beverages", "en:cocoa-powders"]) === false, "jugée liquide");
+check("sirop", boisson(["en:beverages", "en:syrups"]) === false, "jugé liquide");
+check("soda reste une boisson", boisson(["en:sodas"]) === true, "non reconnu");
+check("eau reste une boisson", boisson(["en:waters"]) === true, "non reconnue");
+check("jus reste une boisson", boisson(["en:juices"]) === true, "non reconnu");
+check("biscuit n'est pas une boisson", boisson(["en:biscuits"]) === false, "jugé liquide");
+
+/* --- 1 cc vaut 1 ml, pas 10 ---------------------------------------------- */
+check("20 cc = 20 g", g.qteGrammes("20 cc") === 20, "obtenu " + g.qteGrammes("20 cc"));
+
+/* --- Un ingrédient nommé ne vaut qu'un code -------------------------------
+   « Carraghénanes » engendrait E407 et E407a, deux additifs distincts dont un
+   seul peut être présent, et ce total gonflé déclenchait un profil de mélange
+   sur deux substances nommées seulement. */
+const car = g.analyse("Eau, sucre, carraghenanes, gomme de guar, amidon modifie");
+const e407 = [...car.cs].filter(x => /^e407/.test(x));
+check("carraghénanes : un seul code", e407.length === 1, "obtenu " + JSON.stringify(e407));
+check("pas de profil sur deux substances", car.mel.length === 0, car.mel.length + " profil(s)");
+const decl = g.analyse("E407, E412, E415, E440");
+check("profil conservé sur codes déclarés", decl.mel.length > 0, "aucun profil");
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);

@@ -4,12 +4,16 @@ function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 function hit(entry,t,cs){const s=entry&&entry.k&&entry.k[0]==="e220"?t.replace(/\bcaramel\s+(?:au|de)\s+sulfites?(?:\s+d'ammonium|\s+caustique)?\b/g," "):t;for(const k of entry.k){if(/^e\d/.test(k)){if(cs.has(k))return k}else if(new RegExp("(?:^|[^a-z0-9])"+escRe(k)+"s?(?:$|[^a-z0-9])").test(s))return k}return null}
 
 function analyse(raw){
-  const t=norm(raw),cs=codes(t),out={add:[],mar:[],mel:[],cs:cs};
+  const t=norm(raw),cs=codes(t),inf=new Set(),out={add:[],mar:[],mel:[],cs:cs,inf:inf};
   for(const a of ADDITIFS){const h=hit(a,t,cs);if(h){out.add.push(a);
     const ec=a.ec||a.k.filter(k=>/^e\d/.test(k));
-    if(!/^e\d/.test(h)&&ec.length<=2){for(const k of ec)cs.add(k)}}}
+    /* Un ingrédient reconnu par son nom ne vaut qu'un seul code. « Carraghénanes »
+       engendrait E407 et E407a, deux additifs distincts dont un seul peut être
+       présent : le total gonflé déclenchait un profil de mélange sur une
+       substance inventée. Les codes ainsi déduits sont marqués dans out.inf. */
+    if(!/^e\d/.test(h)&&ec.length&&ec.length<=2&&!cs.has(ec[0])){cs.add(ec[0]);inf.add(ec[0])}}}
   for(const m of MARQUEURS){const h=hit(m,t,cs);if(h)out.mar.push(m)}
-  for(const x of MELANGES){const f=x.codes.filter(c=>cs.has(c));if(f.length>=x.seuil)out.mel.push({...x,trouves:f})}
+  for(const x of MELANGES){const f=x.codes.filter(c=>cs.has(c));if(f.length>=x.seuil)out.mel.push({...x,trouves:f,deduits:f.filter(c=>inf.has(c))})}
   return out
 }
 

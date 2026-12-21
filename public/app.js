@@ -498,8 +498,14 @@ function jauge(v,s){
 function niveauNut(v,s){if(v==null||isNaN(v))return null;return v<=s[0]?"bas":v<=s[1]?"moy":"haut"}
 const MOT={bas:"faible",moy:"moyen",haut:"élevé"};
 
+/* Les poudres, sirops et concentrés portent une catégorie de boisson, mais
+   Open Food Facts en donne les nutriments pour 100 g de produit sec. Les
+   traiter comme des liquides leur applique les seuils des boissons, deux fois
+   plus bas, sous la mention « pour 100 ml » apposée sur des grammes. */
+const PAS_LIQUIDE=/preparation|powder|poudre|instant|soluble|sirop|syrup|concentrat|cordial|chocolate-mix|mix\b/;
 function estBoisson(p){
   const c=p.categories_tags||[];
+  if(c.some(x=>PAS_LIQUIDE.test(x)))return false;
   return c.some(x=>/beverage|boisson|drink|sodas|waters|juices/.test(x));
 }
 function estCulinairePur(p){
@@ -841,7 +847,7 @@ function accroche(p,r,S){
 function qteGrammes(q){
   if(!q)return null;
   const t=norm(q).replace(/,/g,".");
-  const fac={kg:1000,l:1000,cl:10,ml:1,g:1,cc:10};
+  const fac={kg:1000,l:1000,cl:10,dl:100,ml:1,g:1,cc:1};
   const mp=t.match(/(\d+)\s*[x*×]\s*([\d.]+)\s*(kg|l|cl|ml|g|cc)\b/);
   if(mp){
     const n=parseInt(mp[1],10),v=parseFloat(mp[2]);
