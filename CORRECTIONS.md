@@ -16,6 +16,18 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Glutamates : chiffres de 2026 vérifiés, et une comparaison trompeuse
+retirée.** La fiche donnait le chiffre coronarien (+5 % par 200 mg/j de
+glutamate ajouté) avec la mention « non vérifié », et son financement comme
+inconnu. Vérifiés sur l'article (Hasenböhler et al., Am J Clin Nutr, 2026,
+PMID 42570865) : le chiffre est exact ; financement public, plus un prix de la
+Fondation Bettencourt Schueller. La fiche disait aussi que le glutamate naturel
+« donne un signal plus fort que l'additif » : c'est faux, les deux risques
+portent sur des quantités différentes (3 g contre 200 mg par jour) et ne se
+comparent pas. L'absence d'association pour les AVC et la réserve des auteurs
+sur la causalité sont ajoutées. *Origine : relecture interne, vérifiée sur
+l'article en texte intégral (PubMed Central).*
+
 **Glutamates : la controverse disait « démenti » là où l'EFSA retient des
 effets.** La fiche qualifiait le syndrome du restaurant chinois de « rumeurs
 infondées […] démenties par les essais contrôlés ». L'avis de l'EFSA de 2017,
