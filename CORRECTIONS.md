@@ -16,6 +16,23 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Glutamates (E621 à E625) : la fiche inversait le sens d'un constat de
+l'EFSA, et taisait la dose.** Elle disait que l'exposition dépassait « la dose
+sans effet observé » chez les enfants et les tout-petits. L'EFSA dit
+l'inverse logique : l'exposition dépasse des doses *associées à des effets
+indésirables chez l'humain* : plus de 42,9 mg/kg pour l'ensemble de symptômes
+attribué au glutamate (forts consommateurs, additif seul) ; en comptant aussi
+le glutamate naturel, 85,8 mg/kg pour les maux de tête, 150 mg/kg pour la
+tension et plus de 143 mg/kg pour l'insuline (forts consommateurs de moins de
+10 ans). La fiche donnait
+aussi la dose admissible pour dépassée dès la consommation moyenne chez
+presque tous, sans dire que ce constat vaut toutes sources confondues : pour
+l'additif seul, seuls les forts consommateurs (95e percentile) la dépassent.
+La dose admissible de groupe, 30 mg/kg par jour exprimée en acide
+glutamique, est désormais écrite. *Origine : relecture interne, vérifiée sur
+l'avis de l'EFSA du 12 juillet 2017 (EFSA Journal 15(7):4910), résumé
+lu en texte intégral.*
+
 **Des conservateurs et des antioxydants étaient comptés comme « marqueurs
 d'ultra-transformation ».** Tout additif repéré entrait dans ce compte :
 vitamine C, acide citrique, nitrites. Une confiture « fraises, sucre, acide

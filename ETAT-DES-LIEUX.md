@@ -144,7 +144,7 @@ jusqu'au prochain scan.
 
 ### 4.4 Quatre fiches à reprendre sur le fond
 
-- **Glutamates E621** : la fiche parle d'une « dose sans effet observé »
+- ~~**Glutamates E621**~~ *(corrigé le 21 décembre, voir CORRECTIONS.md)* : la fiche parlait d'une « dose sans effet observé »
   dépassée, là où l'EFSA parle de doses *associées à des effets indésirables*
   — l'inverse logique. Et la dose de 30 mg/kg n'est jamais affichée, sur
   l'additif où la question de la dose est la plus réelle.
