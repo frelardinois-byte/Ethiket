@@ -1,4 +1,4 @@
-const CACHE="ethiket-v21";
+const CACHE="ethiket-v22";
 const ASSETS=[
   "./",
   "./index.html",

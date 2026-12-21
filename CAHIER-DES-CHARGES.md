@@ -207,6 +207,9 @@ Cette règle remplace la décision antérieure d'exclure les études financées 
 *(Toute demande hors périmètre est notée ici, datée, au lieu d'être codée.)*
 
 - 21 déc. 2026 : lecture d'une étiquette photographiée par IA, pour les produits absents d'Open Food Facts ; transcription seule, vérifiée par l'utilisateur (§ 7).
+- 21 déc. 2026 : en vue complète, une fiche « Ce que dit la recherche sur l'ultra-transformation » : le risque associé n'est pas uniforme selon les sous-groupes (cohortes américaines 2023 et 2024, EPIC 2024 : boissons sucrées et viandes transformées associées à un risque plus élevé, pains complets, céréales, yaourts et produits à base de fruits non), avec la réserve des auteurs eux-mêmes (analyses de substitution nécessaires). À vérifier sur les articles avant rédaction.
+- 21 déc. 2026 : lire la fonction déclarée sur l'étiquette (« sel émulsifiant : … », « acidifiant : … ») pour compter les phosphates et citrates selon la règle de NOVA.
+- 21 déc. 2026 : reconnaître « jus de pomme concentré », « jus d'orange concentré » et formes semblables.
 
 ## 11. Journal des décisions
 
@@ -229,3 +232,4 @@ Cette règle remplace la décision antérieure d'exclure les études financées 
 | 21 déc. 2026 | **Volet entreprises absent de la vue rapide**, même en résumé ; il n'existe qu'en vue complète. |
 | 21 déc. 2026 | **Pas d'IA qui rédige du texte dans l'application.** Seule exception future : transcrire une étiquette photographiée. Les restes Gemini laissés par AI Studio seront retirés. |
 | 21 déc. 2026 | **Signaux à confirmer en vue rapide :** le niveau de preuve n'est jamais retiré ni abaissé sur le jugement d'Ethiket ; un résultat d'une seule cohorte reste « signal à confirmer » (§ 6.1). La vue rapide compte et montre un par un les seuls marqueurs établis ou convergents, et regroupe les signaux à confirmer sur une ligne. Un jugement « effet propre peu plausible » ne reste dans une fiche que s'il est attribué à une source nommée. |
+| 21 déc. 2026 | **Signes d'ultra-transformation :** seuls comptent ceux que NOVA nomme (Monteiro et al., 2019, et tableau S1) : substances d'usage culinaire rare et additifs « cosmétiques ». Conservateurs, antioxydants, acidifiants, poudres à lever, humectants et affermissants ne sont pas comptés. Phosphates et citrates ne compteront que déclarés comme sels émulsifiants. Ce compte est distinct du niveau de preuve et de la décision d'autorité. |

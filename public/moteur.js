@@ -15,7 +15,7 @@ function analyse(raw){
     /* Codes de la fiche réellement présents dans ce produit : une fiche de
        groupe (het) n'affiche que les étiquettes de ces codes-là. */
     out.add[out.add.length-1]=Object.assign({},a,{trouves:a.k.filter(k=>/^e\d/.test(k)&&cs.has(k))})}}
-  for(const m of MARQUEURS){const h=hit(m,t,cs);if(h)out.mar.push(m)}
+  for(const m of MARQUEURS){const h=hit(m,t,cs);if(h)out.mar.push(Object.assign({},m,{terme:h}))}
   for(const x of MELANGES){const f=x.codes.filter(c=>cs.has(c));if(f.length>=x.seuil)out.mel.push({...x,trouves:f,deduits:f.filter(c=>inf.has(c))})}
   return out
 }
@@ -170,6 +170,67 @@ function blocEnjeu(o){
     .map(x=>"<p><b>"+esc(x)+"</b> &mdash; "+esc(ENJ_VOC[x])+"</p>").join("");
   if(defs)h+=plus("Ce que veulent dire ces mots",defs);
   return h;
+}
+
+/* ---- Signes d'ultra-transformation selon NOVA ----
+   Source : Monteiro et al., « Ultra-processed foods: what they are and how to
+   identify them », Public Health Nutrition 2019 ; 22(5) : 936-941, et son
+   tableau supplémentaire S1. Un produit est ultra-transformé si sa liste
+   d'ingrédients contient au moins une substance d'usage culinaire rare
+   (sucres comme fructose, dextrose, maltodextrine, sucre inverti, concentrés de
+   jus ; huiles hydrogénées ; protéines hydrolysées ou isolées ; fibres
+   ajoutées ; viande séparée mécaniquement ; et toute autre source de glucides,
+   protéines ou graisses qui n'est ni un aliment des groupes 1 ou 3 ni un
+   ingrédient culinaire du groupe 2), ou au moins un additif « cosmétique »
+   (arômes, exhausteurs, colorants, émulsifiants, sels émulsifiants,
+   édulcorants, épaississants, agents anti-moussants, de charge, gazéifiants,
+   moussants, gélifiants, d'enrobage). Les additifs qui prolongent la
+   conservation (conservateurs, antioxydants) peuvent figurer dans les groupes
+   2 et 3 : ils ne sont pas des signes. Acidifiants, poudres à lever,
+   humectants et affermissants ne sont pas nommés par NOVA : non comptés.
+   Phosphates et citrates ne comptent que déclarés comme sels émulsifiants,
+   ce que l'application ne lit pas encore : non comptés pour l'instant. */
+const NOVA_RARE="substance d'usage culinaire rare";
+const NOVA_SIGNES={
+  e951:"édulcorant",e950:"édulcorant",e955:"édulcorant",e960:"édulcorant",e952:"édulcorant",
+  e954:"édulcorant",e961:"édulcorant",e420:"édulcorant",
+  e407:"émulsifiant",e466:"émulsifiant",e433:"émulsifiant",e471:"émulsifiant",
+  e460:"émulsifiant",e322:"émulsifiant",e476:"émulsifiant",
+  e412:"épaississant",e415:"épaississant",e414:"épaississant",e410:"épaississant",e1404:"épaississant",
+  e440:"gélifiant",e418:"gélifiant",
+  e621:"exhausteur de goût",
+  e150a:"colorant",e100:"colorant",e171:"colorant",e102:"colorant",
+  e904:"agent d'enrobage",
+  arome:"arôme",
+  maltodextrine:NOVA_RARE,dextrose:NOVA_RARE,"proteines hydrolysees":NOVA_RARE,
+  "huile hydrogenee":NOVA_RARE,"viande separee mecaniquement":NOVA_RARE,"fibre de ble":NOVA_RARE,
+  "jus concentre":NOVA_RARE
+};
+/* Classe NOVA d'une fiche, ou "" si NOVA ne la compte pas. code : le code lu
+   dans Open Food Facts, quand il est connu. */
+function signeNova(o,code){
+  if(!o||!o.k)return "";
+  const k=o.k[0];
+  /* Fiche mixte des boissons : seule la cire de carnauba (E903) est un agent
+     d'enrobage ; les acidifiants E296, E338 et l'antioxydant E392 n'en sont pas. */
+  if(k==="e296")return (code==="e903"||(o.trouves||[]).indexOf("e903")>=0)?"agent d'enrobage":"";
+  /* NOVA nomme les concentrés de jus de fruits, pas le concentré de tomate. */
+  if(k==="jus concentre")return /jus/.test(o.terme||"")?NOVA_RARE:"";
+  return NOVA_SIGNES[k]||"";
+}
+/* Signes NOVA d'un produit, une fois par fiche : [{k, nom, classe}].
+   extras : fiches tirées des codes d'Open Food Facts, [{fiche, code}]. */
+function signesNova(r,extras){
+  const vus=new Set(),out=[];
+  const pousse=(o,code)=>{const c=signeNova(o,code);if(c&&!vus.has(o.k[0])){vus.add(o.k[0]);out.push({k:o.k[0],nom:o.nom,classe:c})}};
+  for(const x of extras||[])if(x&&x.fiche)pousse(x.fiche,x.code);
+  if(r){for(const a of r.add||[])pousse(a);for(const m of r.mar||[])pousse(m)}
+  return out;
+}
+function phraseSignes(liste){
+  /* La fonction d'abord, comme sur une étiquette européenne. */
+  const t=liste.map(x=>x.classe+" : "+x.nom).join(" ; ");
+  return t.charAt(0).toUpperCase()+t.slice(1);
 }
 
 /* ---- Vue rapide : rangement par niveau de preuve ----

@@ -16,6 +16,22 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Des conservateurs et des antioxydants étaient comptés comme « marqueurs
+d'ultra-transformation ».** Tout additif repéré entrait dans ce compte :
+vitamine C, acide citrique, nitrites. Une confiture « fraises, sucre, acide
+citrique, acide ascorbique » était donnée comme portant trois marqueurs
+d'ultra-transformation, en contradiction avec son groupe NOVA 3. Or NOVA
+(Monteiro et al., Public Health Nutrition 2019, et son tableau S1) ne compte
+que les substances d'usage culinaire rare et les additifs « cosmétiques »
+(arômes, colorants, émulsifiants, épaississants, gélifiants, édulcorants…) ;
+elle range expressément les conservateurs et antioxydants avec les aliments
+transformés (« fruits au sirop, avec ou sans antioxydants ajoutés »). La
+phrase « les deux lectures divergent », la tuile du résumé, l'historique, le
+panier, le comparateur et les alertes ne comptent plus que ces signes, en
+nommant leur fonction et leur source. La confiture sans pectine n'en porte
+aucun ; avec pectine, elle en porte un (gélifiant). *Origine : relecture
+interne, vérifiée sur l'article et son tableau supplémentaire.*
+
 **Les deux cas où une autorité a agi étaient les moins visibles.** Le dioxyde
 de titane E171, dont l'autorisation a été retirée dans l'Union (règlement
 (UE) 2022/63), et les six colorants qui portent une mention obligatoire sur

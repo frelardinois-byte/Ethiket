@@ -130,13 +130,17 @@ retirée, reste dans la fiche fourre-tout « Autres colorants ».
 *Mise à jour du 21 décembre :* la présentation est corrigée en vue rapide (les
 signaux à confirmer sont regroupés, seuls les marqueurs établis ou convergents
 sont comptés) et les fiches de groupe n'attribuent plus leurs étiquettes à
-toutes leurs substances. Restent ouverts : la phrase « les deux lectures
-divergent » et la tuile du trio comptent encore tous les additifs comme
-« marqueurs d'ultra-transformation », question NOVA à part ; les phrases
+toutes leurs substances. Restent ouverts (la question NOVA est réglée le même jour : seuls comptent les signes que NOVA nomme) : les phrases
 « effet propre peu plausible » sans auteur nommé ; la séparation de l'E171 et des six colorants de
 Southampton en fiches propres est faite (voir § 5) ; la fiche des benzoates
 reste au niveau 2 alors que son seul argument est ce même essai, jugé limité
-par l'EFSA, et doit être reprise.
+par l'EFSA, et doit être reprise. Pour le compte NOVA, trois limites connues :
+les phosphates et citrates ne sont pas comptés tant que l'application ne lit
+pas leur fonction déclarée (« sel émulsifiant : … ») ; « jus de pomme
+concentré » et formes semblables ne sont pas reconnus, seuls « jus de fruit
+concentré » et « concentré de jus » le sont ; les produits gardés avant le
+21 décembre conservent dans l'historique et le panier leur ancien compte,
+jusqu'au prochain scan.
 
 ### 4.4 Quatre fiches à reprendre sur le fond
 

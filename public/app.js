@@ -195,7 +195,7 @@ function histAjouter(p){
   const ns=(p.nutriscore_grade||p.nutrition_grades||"").toUpperCase();
   const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
   const r=sansIng?{add:[],mar:[]}:analyse(texteIng(p));
-  const mar=compteMarqueurs(p,r,sansIng);
+  const mar=signesProduit(p,r,sansIng).length;
   const a=histLire().filter(x=>x.code!==p.code);
   a.unshift({code:p.code,nom:nom,ns:ns,nova:p.nova_group||null,mar:mar});
   histEcrire(a);cacheLocalEcrire(p);majHistorique();
@@ -207,7 +207,7 @@ function majHistorique(){
   const btn=x=>{
     const upf=Number(x.nova)===4||(x.mar>0);
     const cls="pani"+(upf?" n4":"");
-    const meta=[x.nova===4?"NOVA 4 (ultra-transformé)":(x.mar>0?x.mar+" marqueur"+(x.mar>1?"s":""):(x.nova?"NOVA "+x.nova:"")),x.ns?"Nutri "+x.ns:""].filter(Boolean).join(" · ");
+    const meta=[x.nova===4?"NOVA 4 (ultra-transformé)":(x.mar>0?x.mar+" signe"+(x.mar>1?"s":"")+" NOVA":(x.nova?"NOVA "+x.nova:"")),x.ns?"Nutri "+x.ns:""].filter(Boolean).join(" · ");
     return '<button type="button" class="'+cls+'" data-code="'+esc(x.code)+'">'+esc(x.nom)+(meta?' <span class="altb">('+esc(meta)+")</span>":"")+"</button>";
   };
   const recents=a.slice(0,3).map(btn).join(""),suite=a.slice(3);
@@ -351,6 +351,13 @@ function dedupAddTags(rawTags){
     }
     return true;
   });
+}
+/* Signes d'ultra-transformation au sens de NOVA, codes d'Open Food Facts et
+   liste d'ingrédients réunis. C'est ce compte, et non le total des additifs,
+   qui peut dire « ultra-transformation ». */
+function signesProduit(p,r,sansIng){
+  const ex=dedupAddTags(p&&p.additives_tags).map(c=>({fiche:ficheDeCode(c),code:String(c).toLowerCase()}));
+  return signesNova(sansIng?null:r,ex);
 }
 function compteMarqueurs(p,r,sansIng){
   const tags=dedupAddTags(p&&p.additives_tags);
@@ -593,10 +600,12 @@ function blocTrio(p,r,sansIng){
         eco=(p.ecoscore_grade||"").toLowerCase(),
         tous=sansIng?[]:[...r.add,...r.mar],
         nAdd=dedupAddTags(p.additives_tags).length,
-        nMar=compteMarqueurs(p,r,sansIng);
-  const upfWarn=nv===4||(!sansIng&&tous.length>0);
-  const novaVal=nv?("NOVA "+nv):(upfWarn?"Marqueurs":"?");
-  const novaSub=sansIng&&nAdd===0?"ingrédients absents":(nMar?nMar+" additif"+(nMar>1?"s":"")+"/marq.":"aucun marqueur repéré");
+        nSig=signesProduit(p,r,sansIng).length;
+  /* Seuls les signes retenus par NOVA (Monteiro et al., 2019) disent
+     l'ultra-transformation ; un conservateur ou un antioxydant n'en est pas un. */
+  const upfWarn=nv===4||nSig>0;
+  const novaVal=nv?("NOVA "+nv):(nSig?"Signes NOVA 4":"?");
+  const novaSub=sansIng&&nAdd===0?"ingrédients absents":(nSig?nSig+" signe"+(nSig>1?"s":"")+" NOVA 4":"aucun signe NOVA 4");
   const nsBadge=NSCOL[ns]
     ? '<span class="triob'+(/^[bcd]$/.test(ns)?" lt":"")+'" style="background:'+NSCOL[ns]+'">'+ns.toUpperCase()+"</span>"
     : '<span class="triob vide">—</span>';
@@ -643,7 +652,7 @@ function blocNutrition(p,r){
         sansIng=!ingRaw,
         res=r||(sansIng?{add:[],mar:[],mel:[]}:analyse(texteIng(p))),
         tous=[...res.add,...res.mar].sort((a,b)=>a.niv-b.niv),
-        nMar=tous.length,
+        sig=signesProduit(p,res,sansIng),
         nv=Number(p.nova_group)||0,
         al=detecterAlertesAlim(p,res,sansIng);
   let h='<section class="bloc b-nut" id="bloc-nut"><h2>Nutrition, ultra-transformation et additifs</h2><div class="nutgrid"><div id="bloc-upf">';
@@ -654,9 +663,13 @@ function blocNutrition(p,r){
   }else{
     h+='<p class="gr gr0">Groupe NOVA non calculé</p><p class="src2 completonly">Open Food Facts n\'a pas classé ce produit. Ethiket ne le classe pas à sa place.</p>';
   }
-  if(!sansIng&&nv&&nv!==4&&nMar){
-    h+='<p class="disc">Les deux lectures divergent : la base range ce produit en groupe '+nv+', et Ethiket y repère pourtant '+nMar+' marqueur'+(nMar>1?'s':'')+' d\'ultra-transformation. Nous affichons les deux plutôt que de trancher.</p>';
+  if(nv&&nv!==4&&sig.length){
+    /* Ne compte que les signes retenus par NOVA elle-même : un conservateur ou
+       un antioxydant ne contredit pas un classement en groupe 3. */
+    h+='<p class="disc">Les deux lectures divergent : la base range ce produit en groupe '+nv+', mais selon la règle de NOVA (Monteiro et al., 2019), il contient '
+      +(sig.length>1?sig.length+' signes':'un signe')+' d\'ultra-transformation. '+esc(phraseSignes(sig))+'. Nous affichons les deux plutôt que de trancher.</p>';
   }
+
   const itAd=itemsAdditifs(p,sansIng?null:res),la=itAd.length;
   const nbTotal=compteMarqueurs(p,sansIng?null:res,sansIng);
   if(sansIng&&nAdd===0){
@@ -903,7 +916,7 @@ function fetchT(url,ms){
 async function alternatives(p){
   const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
   const resP=sansIng?{add:[],mar:[]}:analyse(texteIng(p));
-  const estUpf=Number(p.nova_group)===4||(!sansIng&&resP.add.length+resP.mar.length>0);
+  const estUpf=Number(p.nova_group)===4||signesProduit(p,resP,sansIng).length>0;
   const titre=estUpf?"Alternatives moins transformées ou mieux classées dans le même rayon":"Mieux classé au Nutri-Score dans le même rayon";
   const brut=[].concat(p.categories_hierarchy||[],p.categories_tags||[]).filter(c=>c.startsWith("en:")).reverse();
   const essais=[];
@@ -917,7 +930,7 @@ async function alternatives(p){
   if(!essais.length)return '<section class="bloc b-alt2"><h2>'+titre+'</h2><p class="muted">La catégorie précise de ce produit n\'est pas renseignée dans Open Food Facts : impossible de chercher des équivalents fiables sans risquer de mélanger des aliments sans rapport.</p></section>';
   const ns=ORDRE[(p.nutriscore_grade||"").toLowerCase()]||0;
   if(!ns)return '<section class="bloc b-alt2"><h2>'+titre+'</h2><p class="muted">Ce produit n\'a pas de Nutri-Score calculé : il n\'y a rien à comparer.</p></section>';
-  if(ns===1&&!estUpf)return '<section class="bloc b-alt2"><h2>'+titre+'</h2><p class="muted">Ce produit est déjà classé A et sans marqueur d\'ultra-transformation repéré dans notre base.</p></section>';
+  if(ns===1&&!estUpf)return '<section class="bloc b-alt2"><h2>'+titre+'</h2><p class="muted">Ce produit est déjà classé A et sans signe d\'ultra-transformation au sens de NOVA repéré dans notre base.</p></section>';
   const chercherSimpleA=(ns===1&&estUpf);
   const mieux=chercherSimpleA?"a|b":["a","b","c","d","e"].slice(0,ns-1).join("|");
   let lot=[],erreur="";
@@ -1072,7 +1085,7 @@ function panierAjouter(p){
   if(a.some(x=>x.code===p.code))return;
   const sansIng=!(p.ingredients_text_fr||p.ingredients_text);
   const r=sansIng?{add:[],mar:[]}:analyse(texteIng(p));
-  const mar=compteMarqueurs(p,r,sansIng);
+  const mar=signesProduit(p,r,sansIng).length;
   a.push({code:p.code,nom:(p.product_name_fr||p.product_name||"Produit"),nova:p.nova_group||null,mar:mar});
   panierEcrire(a);majPanier();
 }
@@ -1084,8 +1097,8 @@ function majPanier(){
         extraMar=a.filter(x=>Number(x.nova)!==4&&x.mar>0).length;
   let h='<section class="bloc b-pan"><h2>Ce que tu as gardé ('+a.length+")</h2>";
   if(pct!==null)h+='<p class="gr">'+pct+" % d'ultra-transformés (NOVA 4)</p><p class=\"muted\">Sur "+connus+" produit"+(connus>1?"s":"")+" dont le classement est connu, "+n4+" relève"+(n4>1?"nt":"")+" du groupe NOVA 4"
-    +(extraMar?", et "+extraMar+" autre"+(extraMar>1?"s contiennent":" contient")+" au moins un marqueur d'ultra-transformation repéré par Ethiket":"")+".</p>";
-  else if(extraMar)h+='<p class="gr">'+extraMar+" produit"+(extraMar>1?"s":"")+" avec marqueur d'ultra-transformation</p>";
+    +(extraMar?", et "+extraMar+" autre"+(extraMar>1?"s contiennent":" contient")+" au moins un signe d'ultra-transformation au sens de NOVA, repéré par Ethiket":"")+".</p>";
+  else if(extraMar)h+='<p class="gr">'+extraMar+" produit"+(extraMar>1?"s":"")+" avec signe d'ultra-transformation au sens de NOVA</p>";
   const codes=a.filter(x=>x.code);
   let cmpHtml="";
   if(codes.length>=2){
@@ -1358,8 +1371,8 @@ function blocEnqueteBilan(p){
   if(Number(p.nova_group)===4&&bio)indices.push("Ce produit est certifié bio tout en étant classé NOVA 4 : le bio porte sur le mode agricole, pas sur le degré de transformation.");
   if(Number(p.nova_group)===4&&ENQ_REP.nova==="non"){
     const m=analyse(texteIng(p));
-    const nMar=m.add.length+m.mar.length;
-    if(nMar)indices.push("Le classement NOVA 4 tient souvent à des marqueurs discrets (arômes, amidons modifiés, émulsifiants) : "+nMar+" marqueur"+(nMar>1?"s sont repérés":" est repéré")+" dans la liste d'ingrédients.");
+    const sg=signesNova(m);
+    if(sg.length)indices.push("Selon la règle de NOVA, un seul ingrédient caractéristique suffit à classer un produit au groupe 4. Ici : "+phraseSignes(sg).replace(/^./,c=>c.toLowerCase())+".");
   }
   const N=p.nutriments||{},boisson=estBoisson(p),S=boisson?SEUILS.boisson:SEUILS.solide;
   const eleves=[];
@@ -1448,22 +1461,25 @@ function blocModeFoot(){
 
 function blocAlerteUltra(p,r,sansIng){
   const nv=Number(p.nova_group)||0;
-  const tous=[...r.add,...r.mar].sort((a,b)=>a.niv-b.niv);
-  const n=tous.length;
-  const noms=tous.map(x=>x.nom).join(", ");
+  /* Seuls les signes retenus par NOVA comptent ici (Monteiro et al., 2019) :
+     un conservateur ou un antioxydant ne fait pas un produit ultra-transformé. */
+  const sg=signesProduit(p,r,sansIng),n=sg.length,noms=phraseSignes(sg);
   if(nv===4){
     return '<div class="upf upf-warn completonly" role="region" aria-label="Alerte ultra-transformation">'
       +'<p class="upf-t">Produit ultra-transformé (NOVA 4)</p>'
       +'<p class="upf-m">'
-      +(!sansIng&&n?n+' marqueur'+(n>1?'s':'')+' repéré'+(n>1?'s':'')+' : '+esc(noms)+'.'
-        :(sansIng?'Liste d\'ingrédients absente pour détailler les marqueurs.':'Classé groupe 4 dans Open Food Facts.'))+'</p>'
+      +(n?n+' signe'+(n>1?'s':'')+' repéré'+(n>1?'s':'')+' selon la règle de NOVA. '+esc(noms)+'.'
+        :(sansIng?'Liste d\'ingrédients absente pour détailler les signes.':'Classé groupe 4 dans Open Food Facts.'))+'</p>'
       +'</div>';
   }
-  if(!sansIng&&n>0){
-    return '<div class="upf upf-warn completonly" role="region" aria-label="Alerte marqueurs d\'ultra-transformation">'
-      +'<p class="upf-t">'+n+' marqueur'+(n>1?'s':'')+' d\'ultra-transformation repéré'+(n>1?'s':'')+'</p>'
+  /* Groupe 1 à 3 avec des signes : la phrase « les deux lectures divergent »
+     le dit déjà dans ce même bloc ; on ne le répète pas. */
+  if(n>0&&nv)return "";
+  if(n>0){
+    return '<div class="upf upf-warn completonly" role="region" aria-label="Signes d\'ultra-transformation">'
+      +'<p class="upf-t">'+n+' signe'+(n>1?'s':'')+' d\'ultra-transformation au sens de NOVA</p>'
       +'<p class="upf-m">'+(nv?'Open Food Facts indique NOVA '+nv+', mais ':'NOVA non calculé, mais ')
-      +'Ethiket repère : '+esc(noms)+'.</p>'
+      +'la règle de NOVA (Monteiro et al., 2019) relève ces signes. '+esc(noms)+'.</p>'
       +'</div>';
   }
   if(sansIng){
@@ -1475,12 +1491,12 @@ function blocAlerteUltra(p,r,sansIng){
   if(nv>=1&&nv<=3){
     return '<div class="upf upf-ok completonly" role="region" aria-label="Degré de transformation">'
       +'<p class="upf-t">'+esc(NOVA_T[nv])+' (NOVA '+nv+')</p>'
-      +'<p>Aucun additif ni marqueur d\'ultra-transformation connu repéré.</p>'
+      +'<p>Aucun signe d\'ultra-transformation au sens de NOVA repéré. Les conservateurs et antioxydants éventuels n\'en sont pas : NOVA les admet dans les aliments transformés.</p>'
       +'</div>';
   }
   return '<div class="upf upf-inc completonly" role="region" aria-label="Degré de transformation">'
-    +'<p class="upf-t">Aucun marqueur repéré (NOVA non calculé)</p>'
-    +'<p>Aucun marqueur connu détecté, mais le groupe NOVA n\'est pas calculé dans la base.</p>'
+    +'<p class="upf-t">Aucun signe NOVA repéré (NOVA non calculé)</p>'
+    +'<p>Aucun signe d\'ultra-transformation connu détecté, mais le groupe NOVA n\'est pas calculé dans la base.</p>'
     +'</div>';
 }
 
@@ -1570,12 +1586,13 @@ function rendreTexte(txt){
   const rep=blocReperesListe(txt);
   if(n===0)h+='<section class="bloc b-trans" id="bloc-trans"><h2>Aucun marqueur repéré</h2>'+rep+'<p class="muted">Cette liste ne contient aucun additif ni ingrédient d\'usage industriel que l\'application sache reconnaître. Cela ne veut pas dire que le produit soit peu transformé : la liste peut être incomplète, mal recopiée, ou contenir une formulation non encore couverte.</p></section>';
   else {
-    const noms=tous.map(x=>x.nom).join(", ");
+    const noms=tous.map(x=>x.nom).join(", "),sg=signesNova(r),ns=sg.length;
     h+='<section class="bloc b-prod completonly">'
-      +'<div class="upf upf-warn" style="margin-top:0" role="region" aria-label="Alerte ultra-transformation">'
-      +'<p class="upf-t">'+n+' marqueur'+(n>1?'s':'')+' d\'ultra-transformation repéré'+(n>1?'s':'')+'</p>'
+      +'<div class="upf '+(ns?'upf-warn':'upf-ok')+'" style="margin-top:0" role="region" aria-label="Signes d\'ultra-transformation">'
+      +'<p class="upf-t">'+(ns?ns+' signe'+(ns>1?'s':'')+' d\'ultra-transformation au sens de NOVA':'Aucun signe d\'ultra-transformation au sens de NOVA')+'</p>'
+      +(ns?'<p class="upf-m">'+esc(phraseSignes(sg))+'.</p>':'')
       +'<p class="upf-m">Substances relevées dans la liste saisie : '+esc(noms)+'.</p>'
-      +'<p>En classification NOVA, la présence d\'additifs cosmétiques ou d\'ingrédients sans usage en cuisine domestique caractérise les aliments ultra-transformés (groupe 4). Ethiket affiche les marqueurs sans attribuer elle-même de note ou de classe officielle.</p>'
+      +'<p>Selon NOVA (Monteiro et al., 2019), un produit est ultra-transformé dès qu\'il contient un ingrédient d\'usage culinaire rare ou un additif « cosmétique » (arôme, colorant, émulsifiant, épaississant, gélifiant, édulcorant…). Les conservateurs et antioxydants n\'en font pas partie : NOVA les admet aussi dans les aliments transformés. Ethiket affiche ces signes sans attribuer elle-même de classe officielle.</p>'
       +'</div></section>';
     h+=bandeau(tous,n,null);
     if(rep)h+='<section class="bloc b-nut"><h2>Structure de l\'étiquette</h2>'+rep+'</section>';
@@ -1901,9 +1918,9 @@ function rendreComparaison(pA,pB){
   const novaRow=p=>{
     const nv=Number(p.nova_group)||0;
     const sans=!(p.ingredients_text_fr||p.ingredients_text);
-    const nM=(analyse(texteIng(p)).add.length+analyse(texteIng(p)).mar.length);
+    const nM=sans?0:signesProduit(p,analyse(texteIng(p)),false).length;
     if(nv===4)return '<span class="altupf">Groupe 4 &middot; Ultra-transformé</span>';
-    if(!sans&&nM>0)return '<span class="altupf">'+(nv?'Groupe '+nv+' (mais '+nM+' marqueur'+(nM>1?'s':'')+')':'Non calculé ('+nM+' marqueur'+(nM>1?'s':'')+')')+'</span>';
+    if(!sans&&nM>0)return '<span class="altupf">'+(nv?'Groupe '+nv+' (mais '+nM+' signe'+(nM>1?'s':'')+' NOVA 4)':'Non calculé ('+nM+' signe'+(nM>1?'s':'')+' NOVA 4)')+'</span>';
     if(nv>=1&&nv<=3)return '<span class="altupf ok">Groupe '+nv+' ('+esc(NOVA_T[nv])+')</span>';
     return '<span>Non calculé</span>';
   };

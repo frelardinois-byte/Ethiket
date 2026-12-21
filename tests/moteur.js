@@ -11,7 +11,7 @@ const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + appSrc.match(/function estBoisson\(p\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function dedupAddTags\(rawTags\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function resumePhraseEnjeu\(txt\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode, enjeuxDe, etiquettesLigne, rangerMarqueurs, porteurs, decisionDe, ENJEUX: (typeof ENJEUX!=='undefined'?ENJEUX:null)})";
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode, enjeuxDe, etiquettesLigne, rangerMarqueurs, porteurs, decisionDe, signesNova, signeNova, ENJEUX: (typeof ENJEUX!=='undefined'?ENJEUX:null)})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -193,6 +193,28 @@ const resTio = g.resumePhraseEnjeu(g.ENJEUX["e171"].txt);
 check("résumé rapide E171 complet, sans coupure", !/…$/.test(resTio) && /sûr/.test(resTio), resTio);
 const tioNom = g.analyse("Sucre, dioxyde de titane").add.map(x => x.nom);
 check("« dioxyde de titane » en toutes lettres reconnu", tioNom.includes("Dioxyde de titane (E171)"), tioNom.join(", "));
+
+/* --- Signes d'ultra-transformation : la règle de NOVA, pas tous les additifs ---
+   L'application comptait tout additif comme « marqueur d'ultra-transformation »,
+   vitamine C et nitrites compris. NOVA (Monteiro et al., 2019, et tableau S1)
+   ne compte que les substances d'usage culinaire rare et les additifs
+   « cosmétiques » ; les conservateurs et antioxydants vont avec le groupe 3. */
+const sn = (txt) => g.signesNova(g.analyse(txt)).map(x => x.nom);
+const confSans = sn("Fraises, sucre, acide citrique, acide ascorbique");
+check("confiture sans pectine : aucun signe NOVA", confSans.length === 0, confSans.join(", "));
+const confAvec = g.signesNova(g.analyse("Fraises, sucre, gélifiant : pectine, acide citrique, acide ascorbique"));
+check("confiture avec pectine : un seul signe, la pectine (gélifiant)", confAvec.length === 1 && /Pectines/.test(confAvec[0].nom) && confAvec[0].classe === "gélifiant", JSON.stringify(confAvec));
+const jambon = sn("Jambon de porc, sel, antioxydant : ascorbate de sodium, conservateur : nitrite de sodium");
+check("jambon nitrite + ascorbate : aucun signe NOVA", jambon.length === 0, jambon.join(", "));
+const saucisse = sn("Porc, eau, sel, dextrose, arômes, antioxydant : érythorbate de sodium, conservateur : nitrite de sodium");
+check("saucisse : dextrose et arômes seulement", saucisse.length === 2 && saucisse.some(x => /Sucres/.test(x)) && saucisse.some(x => /Arômes/.test(x)), saucisse.join(", "));
+const bonb = sn("Sucre, sirop de glucose, colorants : E171, E129, E133, arôme");
+check("bonbon : sirop de glucose, colorants, arôme", bonb.some(x => /Sucres/.test(x)) && bonb.some(x => /E171/.test(x)) && bonb.some(x => /Arômes/.test(x)), bonb.join(", "));
+check("concentré de tomate : pas un signe", sn("Tomates, concentré de tomates, purée de tomates concentrée, sel").length === 0, sn("Tomates, concentré de tomates, purée de tomates concentrée, sel").join(", "));
+check("jus de fruit concentré : un signe", sn("Eau, jus de fruit concentré").length === 1, sn("Eau, jus de fruit concentré").join(", "));
+check("boisson E296 seul : pas de signe", sn("Eau, sucre, acidifiant : E296").length === 0, sn("Eau, sucre, acidifiant : E296").join(", "));
+check("boisson E903 : agent d'enrobage", g.signesNova(g.analyse("Sucre, agent d'enrobage : E903")).some(x => x.classe === "agent d'enrobage"), "");
+check("pain levure + E551 + chlorure : aucun signe", sn("Farine de blé, eau, sel, levure, antiagglomérant : E551, chlorure de calcium").length === 0, "");
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);
