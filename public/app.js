@@ -366,7 +366,9 @@ function compteMarqueurs(p,r,sansIng){
   }
   return tags.length+extra;
 }
-function listeAdditifs(p,r){
+function listeAdditifs(p,r){return itemsAdditifs(p,r).map(x=>x.html).join("")}
+/* Mêmes boutons, avec leur niveau et leur nom, pour le rangement par niveau. */
+function itemsAdditifs(p,r){
   const tags=dedupAddTags(p.additives_tags);
   const seenK=new Set(),btns=[];
   for(const c of tags){
@@ -375,9 +377,9 @@ function listeAdditifs(p,r){
     const et=enjeuxPourCode(c,a);
     const dot=a?'<span class="pa pa-n'+a.niv+'" aria-hidden="true"></span>':"";
     const e='<span class="ade">'+(et.length?et.map(esc).join(" &middot; "):"Non renseign\u00e9")+"</span>";
-    btns.push('<button type="button" class="adx adx2" data-ad="'+esc(c)
+    btns.push({niv:a?a.niv:null,nom:a?a.nom:c.toUpperCase(),html:'<button type="button" class="adx adx2" data-ad="'+esc(c)
       +'" aria-expanded="false"><span class="adc">'+dot+esc(c.toUpperCase())
-      +(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>"+e+"</button>");
+      +(f?' <span class="adf">'+esc(f)+"</span>":"")+"</span>"+e+"</button>"});
   }
   const extras=[];
   if(r){
@@ -392,11 +394,11 @@ function listeAdditifs(p,r){
   extras.forEach((o,i)=>{
     const ej=enjeuxDe(o),tagsE=etiquettesLigne(ej);
     const dot='<span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>';
-    btns.push('<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
+    btns.push({niv:o.niv,nom:o.nom,html:'<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
       +'<span class="adc">'+dot+esc(o.nom)+'</span>'
-      +(tagsE?'<span class="ade">'+tagsE+"</span>":"")+"</button>");
+      +(tagsE?'<span class="ade">'+tagsE+"</span>":"")+"</button>"});
   });
-  return btns.join("");
+  return btns;
 }
 
 function blocGlossaire(tags){
@@ -655,17 +657,17 @@ function blocNutrition(p,r){
   if(!sansIng&&nv&&nv!==4&&nMar){
     h+='<p class="disc">Les deux lectures divergent : la base range ce produit en groupe '+nv+', et Ethiket y repère pourtant '+nMar+' marqueur'+(nMar>1?'s':'')+' d\'ultra-transformation. Nous affichons les deux plutôt que de trancher.</p>';
   }
-  const la=listeAdditifs(p,sansIng?null:res);
+  const itAd=itemsAdditifs(p,sansIng?null:res),la=itAd.length;
   const nbTotal=compteMarqueurs(p,sansIng?null:res,sansIng);
   if(sansIng&&nAdd===0){
     h+='<p class="muted" style="margin-bottom:8px">Ingrédients absents : additifs non vérifiables.</p>';
   }else{
-    h+='<p class="muted" style="margin-bottom:8px"><b>'+nbTotal+'</b> additif'+(nbTotal>1?'s ou marqueurs repérés':' ou marqueur repéré')+(nbTotal?' &middot; toucher pour le détail.':'.')+'</p>';
+    h+='<p class="muted completonly" style="margin-bottom:8px"><b>'+nbTotal+'</b> additif'+(nbTotal>1?'s ou marqueurs repérés':' ou marqueur repéré')+(nbTotal?' &middot; toucher pour le détail.':'.')+'</p>';
   }
 
   if(la){
     const n1=tous.filter(x=>x.niv===1).length,n2=tous.filter(x=>x.niv===2).length,n3=tous.filter(x=>x.niv===3).length;
-    h+='<div class="adl">'+la+'</div><div class="addet" id="addet" aria-live="polite"></div>';
+    h+=rangerMarqueurs(itAd)+'<div class="addet" id="addet" aria-live="polite"></div>';
     h+='<p class="adleg rapideonly"><span><b>Preuve (&ne; gravité) :</b></span><span><span class="pa pa-n1" aria-hidden="true"></span>Établi</span><span><span class="pa pa-n2" aria-hidden="true"></span>Convergent</span><span><span class="pa pa-n3" aria-hidden="true"></span>Signal à confirmer</span></p>';
     if(n1||n2||n3){
       h+='<div class="tally completonly">'
@@ -1597,16 +1599,16 @@ function bandeau(tous,n,nova){
   const gr=nv?('<p class="gr">Groupe NOVA '+nv+" &middot; "+NOVA_T[nv]+'</p><p class="src2 completonly">Classement d\'Open Food Facts, pas d\'Ethiket.</p>')
              :'';
   const dis=(nv&&nv!==4&&n)?'<p class="disc">Les deux lectures divergent : la base range ce produit en groupe '+nv+", et Ethiket y repère pourtant "+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation. Nous affichons les deux plutôt que de trancher. La liste d'ingrédients peut avoir changé depuis le classement, ou le classement peut être incomplet.</p>":"";
-  const pills=tous.map((o,i)=>{
+  const items=tous.map((o,i)=>{
     const ej=enjeuxDe(o),tags=etiquettesLigne(ej);
     const dot='<span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>';
-    return '<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
+    return {niv:o.niv,nom:o.nom,html:'<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
       +'<span class="adc">'+dot+esc(o.nom)+'</span>'
-      +(tags?'<span class="ade">'+tags+"</span>":"")+"</button>";
-  }).join("");
+      +(tags?'<span class="ade">'+tags+"</span>":"")+"</button>"};
+  });
   return '<section class="bloc b-trans" id="bloc-trans"><h2>Degré de transformation et additifs</h2>'+gr+dis
-    +'<p class="muted" style="margin-bottom:8px"><b>'+n+"</b> marqueur"+(n>1?"s":"")+" ou additif"+(n>1?"s":"")+" repéré"+(n>1?"s":"")+" &middot; toucher pour le détail.</p>"
-    +'<div class="adl">'+pills+'</div><div class="addet" id="mkdet" aria-live="polite"></div>'
+    +'<p class="muted completonly" style="margin-bottom:8px"><b>'+n+"</b> marqueur"+(n>1?"s":"")+" ou additif"+(n>1?"s":"")+" repéré"+(n>1?"s":"")+" &middot; toucher pour le détail.</p>"
+    +rangerMarqueurs(items)+'<div class="addet" id="mkdet" aria-live="polite"></div>'
     +'<p class="adleg rapideonly"><span><b>Preuve (&ne; gravité) :</b></span><span><span class="pa pa-n1" aria-hidden="true"></span>Établi</span><span><span class="pa pa-n2" aria-hidden="true"></span>Convergent</span><span><span class="pa pa-n3" aria-hidden="true"></span>Signal à confirmer</span></p>'
     +plus("Marqueurs et classement, deux choses","<p>Le groupe NOVA affiché ci-dessus vient d'Open Food Facts. Les marqueurs, eux, sont repérés par Ethiket dans la liste d'ingrédients, et affichés un par un pour que chacun soit vérifiable. Les deux peuvent diverger, et nous le disons quand c'est le cas plutôt que d'aligner l'un sur l'autre.</p><p>Selon la règle de la classification NOVA, un seul marqueur suffit à ranger un produit en groupe 4. Mais appliquer nous-mêmes cette règle reviendrait à classer à la place de NOVA, ce que nous ne faisons pas.</p><p>L'Agence nationale de sécurité sanitaire estime de son côté que ces classifications ne peuvent pas être traduites en risque sanitaire. Nous affichons ce désaccord plutôt que de le masquer.</p>","completonly")
     +'<div class="tally completonly">'+

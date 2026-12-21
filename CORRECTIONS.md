@@ -16,6 +16,18 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Trois signaux d'une seule étude s'affichaient au rang d'un fait établi.**
+Une confiture « fraises, sucre, pectine, acide citrique, acide ascorbique »
+affichait trois pastilles, présentées comme une charcuterie aux nitrites. Le
+niveau « signal à confirmer » de ces trois fiches est exact et ne change pas :
+chacune repose sur une seule cohorte. C'est la présentation qui trompait. En
+vue rapide, seuls les marqueurs établis ou convergents s'affichent un par un
+et sont comptés ; les signaux à confirmer sont regroupés sur une ligne qui les
+nomme et dit leur niveau, à déplier pour les détailler. La confiture affiche
+désormais « Aucun marqueur établi ou convergent », suivi de ses trois signaux
+à confirmer. La vue complète reste exhaustive. *Origine : relecture interne,
+vérifiée dans le code.*
+
 **Une fiche de groupe prêtait ses étiquettes à chacune de ses substances.**
 Quatre fiches réunissent des substances aux statuts différents : « Autres
 colorants », « Caramels colorants », « Autres additifs des boissons » et

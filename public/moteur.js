@@ -172,6 +172,37 @@ function blocEnjeu(o){
   return h;
 }
 
+/* ---- Vue rapide : rangement par niveau de preuve ----
+   Les marqueurs établis ou convergents (niveaux 1 et 2) sont les « porteurs » :
+   ils s'affichent un par un, avec leur pastille, et eux seuls sont comptés.
+   Les signaux à confirmer (niveau 3) gardent leur niveau, qui est exact, mais
+   tiennent sur une ligne repliable : trois signaux d'une seule étude chacun ne
+   doivent pas se lire au rang d'un fait établi. Les codes sans fiche sont dits
+   comme tels. On range par niveau de preuve seulement, jamais par enjeu.
+   items : [{niv, nom, html}], niv absent pour un code sans fiche. */
+function porteurs(items){
+  const vus=new Set(),out=[];
+  for(const x of items||[])if(x&&(x.niv===1||x.niv===2)&&!vus.has(x.nom)){vus.add(x.nom);out.push(x)}
+  return out;
+}
+function rangerMarqueurs(items){
+  items=items||[];
+  if(!items.length)return "";
+  const p=items.filter(x=>x.niv===1||x.niv===2),
+        c=items.filter(x=>x.niv===3),
+        sf=items.filter(x=>!x.niv),
+        np=porteurs(items).length,
+        nomsC=[...new Set(c.map(x=>x.nom))];
+  let h='<p class="mkp"><b>'+(np?np+" marqueur"+(np>1?"s":"")+" établi"+(np>1?"s":"")+" ou convergent"+(np>1?"s":""):"Aucun marqueur établi ou convergent.")+"</b></p>";
+  if(p.length)h+='<div class="adl">'+p.map(x=>x.html).join("")+"</div>";
+  if(c.length){
+    const t=nomsC.length+" signa"+(nomsC.length>1?"ux":"l")+" à confirmer ("+NIV[3].d+(nomsC.length>1?" chacun":"")+") : "+esc(nomsC.join(", "));
+    h+=plus(t,'<div class="adl">'+c.map(x=>x.html).join("")+"</div>","completopen mk3");
+  }
+  if(sf.length)h+=plus("Sans fiche dans Ethiket : "+sf.length+" code"+(sf.length>1?"s":""),'<div class="adl">'+sf.map(x=>x.html).join("")+"</div>","completopen mk0");
+  return h;
+}
+
 function fiche(o,i){
   const n=NIV[o.niv];
   const ej=enjeuxDe(o);

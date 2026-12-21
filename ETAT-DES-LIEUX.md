@@ -127,6 +127,15 @@ association en alerte ». L'architecture fait exactement ce que ce texte
 dénonce. À l'inverse, le dioxyde de titane E171, dont l'autorisation a été
 retirée, reste dans la fiche fourre-tout « Autres colorants ».
 
+*Mise à jour du 21 décembre :* la présentation est corrigée en vue rapide (les
+signaux à confirmer sont regroupés, seuls les marqueurs établis ou convergents
+sont comptés) et les fiches de groupe n'attribuent plus leurs étiquettes à
+toutes leurs substances. Restent ouverts : la phrase « les deux lectures
+divergent » et la tuile du trio comptent encore tous les additifs comme
+« marqueurs d'ultra-transformation », question NOVA à part ; les phrases
+« effet propre peu plausible » sans auteur nommé ; et la séparation de l'E171
+et des six colorants de Southampton en fiches propres.
+
 ### 4.4 Quatre fiches à reprendre sur le fond
 
 - **Glutamates E621** : la fiche parle d'une « dose sans effet observé »

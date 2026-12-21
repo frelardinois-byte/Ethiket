@@ -11,7 +11,7 @@ const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + appSrc.match(/function estBoisson\(p\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function dedupAddTags\(rawTags\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function resumePhraseEnjeu\(txt\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode, enjeuxDe, etiquettesLigne})";
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode, enjeuxDe, etiquettesLigne, rangerMarqueurs, porteurs})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -150,6 +150,28 @@ const mix = g.etiquettesLigne(enjDe("Bonbon : E129, E133")[0]);
 check("plusieurs codes : étiquette accolée au code", /E129 : [^·]*enfant/.test(mix) && /E133 : Dose dépassée/.test(mix), mix);
 const nitr = enjDe("Porc, sel, nitrite de sodium")[0];
 check("fiche simple inchangée (nitrites)", nitr.enj.length > 0, "aucune étiquette");
+
+/* --- Vue rapide : les signaux à confirmer ne sont pas au rang des faits établis ---
+   Une confiture « fraises, sucre, pectine, acide citrique, acide ascorbique »
+   affichait trois pastilles au même rang qu'une charcuterie. Le niveau 3 est
+   exact (une seule cohorte) ; c'est la présentation qui trompait. Seuls les
+   marqueurs établis ou convergents comptent comme porteurs et s'affichent un
+   par un ; les signaux à confirmer tiennent sur une ligne repliable. */
+const itemsDe = (txt) => { const r = g.analyse(txt);
+  return [...r.add, ...r.mar].map((o, i) => ({ niv: o.niv, nom: o.nom, html: '<button data-mk="' + i + '" data-niv="' + o.niv + '"></button>' })); };
+const confiture = itemsDe("Fraises, sucre, pectine, acide citrique, acide ascorbique");
+check("confiture : zéro marqueur porteur", g.porteurs(confiture).length === 0, g.porteurs(confiture).map(x => x.nom).join(", "));
+const hConf = g.rangerMarqueurs(confiture);
+check("confiture : « Aucun marqueur établi ou convergent »", /Aucun marqueur établi ou convergent/.test(hConf), hConf.slice(0, 120));
+const avantDetails = hConf.split("<details")[0];
+check("confiture : aucune pastille hors de la ligne repliée", !/data-niv="3"/.test(avantDetails), avantDetails.slice(0, 160));
+check("confiture : la ligne nomme les trois signaux", /3 signaux à confirmer/.test(hConf) && /Pectines/.test(hConf) && /Acide citrique/.test(hConf) && /ascorbique/.test(hConf), hConf.slice(0, 300));
+const charcut = itemsDe("Porc, sel, dextrose, arôme, antioxydant : ascorbate de sodium, conservateur : nitrite de sodium");
+check("charcuterie : nitrites porteur", g.porteurs(charcut).some(x => /Nitrites/.test(x.nom)), g.porteurs(charcut).map(x => x.nom).join(", "));
+const hCh = g.rangerMarqueurs(charcut);
+check("charcuterie : nitrites en tête, hors ligne repliée", /data-niv="1"/.test(hCh.split("<details")[0]) && /1 marqueur établi ou convergent/.test(hCh), hCh.slice(0, 160));
+const deuxCodes = [{ niv: 1, nom: "Nitrites (E249, E250)", html: "<b>E249</b>" }, { niv: 1, nom: "Nitrites (E249, E250)", html: "<b>E250</b>" }];
+check("deux codes d'une fiche : un seul marqueur compté", /1 marqueur établi ou convergent/.test(g.rangerMarqueurs(deuxCodes)), g.rangerMarqueurs(deuxCodes).slice(0, 80));
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);
