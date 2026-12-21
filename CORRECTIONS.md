@@ -16,6 +16,16 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Carraghénanes (E407, E407a) : niveau abaissé de « convergent » à « signal à
+confirmer ».** La fiche s'appuyait sur une cohorte et sur un effet observé sur
+un microbiote humain étudié en laboratoire. Une étude en laboratoire sur du
+matériel d'origine humaine est une preuve mécanistique, que le CIRC distingue
+des études chez des humains exposés ; elle ne remplit donc pas la condition
+« autre type de preuve chez l'humain » du niveau convergent. L'effet sur le
+microbiote reste mentionné, comme ce qui rend l'association plausible.
+*Origine : application de la règle du 21 décembre 2026 (cahier, § 6.1) ;
+distinction vérifiée sur le préambule des Monographies du CIRC (2019).*
+
 **Six niveaux de preuve abaissés de « convergent » à « signal à confirmer ».**
 La charte comptait « plusieurs pathologies » comme une convergence. Or des
 pathologies trouvées dans une même cohorte partagent les mêmes biais, et

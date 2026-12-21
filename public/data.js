@@ -34,10 +34,10 @@ pourquoi:"Signal à confirmer : il était très peu consommé dans la cohorte à
 fin:"Financement public.",
 cont:"Sa consommation a beaucoup augmenté depuis. Les données disponibles sont probablement dépassées."},
 
-{k:["e407","e407a","carraghenane","carraghenanes","carragheen"],nom:"Carraghénanes (E407, E407a)",fam:"Émulsifiant, gélifiant",niv:2,v:"15.12.2026",
+{k:["e407","e407a","carraghenane","carraghenanes","carragheen"],nom:"Carraghénanes (E407, E407a)",fam:"Émulsifiant, gélifiant",niv:3,v:"21.12.2026",
 quoi:"Extraits d'algues rouges, utilisés pour épaissir et stabiliser desserts, crèmes, laits végétaux et plats préparés.",
 assoc:"Cancer du sein supérieur de 32 % (92 000 adultes). Diabète de type 2 : hausse d'environ 3 % par tranche de 100 mg par jour. Présents dans l'un des deux mélanges associés au diabète, ainsi que dans celui associé aux maladies cardiovasculaires.",
-pourquoi:"Convergent, et c'est l'un des cas les mieux étayés : aux données de cohorte s'ajoute un effet délétère net sur le microbiote humain étudié en laboratoire, le kappa-carraghénane étant le plus marqué des vingt émulsifiants testés.",
+pourquoi:"Signal à confirmer : les associations citées viennent d'une seule cohorte, NutriNet-Santé. L'effet délétère sur un microbiote humain étudié en laboratoire, le kappa-carraghénane étant le plus marqué des vingt émulsifiants testés, rend l'association plausible ; mais c'est une preuve mécanistique, obtenue hors du corps humain, qui ne vaut pas une étude chez des personnes.",
 fin:"Financement public (Inserm, INRAE, projet européen ERC).",
 cont:"Les effets sur le microbiote sont observés à des concentrations élevées, et le passage de l'éprouvette à l'organisme entier reste à établir."},
 
