@@ -16,6 +16,16 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Glutamates : l'« étude britannique » identifiée et vérifiée.** La fiche
+citait sans référence une étude britannique associant les exhausteurs à la
+mortalité « à la limite de la signification ». C'est Krost et al.,
+eClinicalMedicine, 2025 (UK Biobank, 186 744 adultes, PMID 41181840) :
+rapport de risque 1,07 (1,00 à 1,16), donc la formule était juste. La fiche
+donne maintenant la cohorte, le chiffre, le financeur (DFG), précise que la
+catégorie dépasse les seuls glutamates, et dit pourquoi ce n'est pas une
+réplication (autre issue, autre exposition). *Origine : relecture interne,
+vérifiée sur l'article en texte intégral (PubMed Central).*
+
 **Glutamates : chiffres de 2026 vérifiés, et une comparaison trompeuse
 retirée.** La fiche donnait le chiffre coronarien (+5 % par 200 mg/j de
 glutamate ajouté) avec la mention « non vérifié », et son financement comme
