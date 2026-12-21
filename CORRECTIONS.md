@@ -16,6 +16,16 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Glutamates : la controverse disait « démenti » là où l'EFSA retient des
+effets.** La fiche qualifiait le syndrome du restaurant chinois de « rumeurs
+infondées […] démenties par les essais contrôlés ». L'avis de l'EFSA de 2017,
+qui fait foi pour la fiche, est plus nuancé : ces symptômes sont rares sous
+3 g par prise et sans relation dose-effet claire, mais l'EFSA retient des
+effets chez l'humain à forte dose et constate que l'exposition des forts
+consommateurs dépasse la plus basse de ces doses. La rubrique reprend ces
+deux constats. *Origine : relecture interne, vérifiée sur l'avis de l'EFSA du
+12 juillet 2017 (EFSA Journal 15(7):4910), résumé lu en texte intégral.*
+
 **Carraghénanes (E407, E407a) : niveau abaissé de « convergent » à « signal à
 confirmer ».** La fiche s'appuyait sur une cohorte et sur un effet observé sur
 un microbiote humain étudié en laboratoire. Une étude en laboratoire sur du
