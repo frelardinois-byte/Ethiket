@@ -11,7 +11,10 @@ function analyse(raw){
        engendrait E407 et E407a, deux additifs distincts dont un seul peut être
        présent : le total gonflé déclenchait un profil de mélange sur une
        substance inventée. Les codes ainsi déduits sont marqués dans out.inf. */
-    if(!/^e\d/.test(h)&&ec.length&&ec.length<=2&&!cs.has(ec[0])){cs.add(ec[0]);inf.add(ec[0])}}}
+    if(!/^e\d/.test(h)&&ec.length&&ec.length<=2&&!cs.has(ec[0])){cs.add(ec[0]);inf.add(ec[0])}
+    /* Codes de la fiche réellement présents dans ce produit : une fiche de
+       groupe (het) n'affiche que les étiquettes de ces codes-là. */
+    out.add[out.add.length-1]=Object.assign({},a,{trouves:a.k.filter(k=>/^e\d/.test(k)&&cs.has(k))})}}
   for(const m of MARQUEURS){const h=hit(m,t,cs);if(h)out.mar.push(m)}
   for(const x of MELANGES){const f=x.codes.filter(c=>cs.has(c));if(f.length>=x.seuil)out.mel.push({...x,trouves:f,deduits:f.filter(c=>inf.has(c))})}
   return out
@@ -109,8 +112,35 @@ function enjeuxDe(o){
   if(typeof ENJEUX==="undefined"||!o||!o.k)return null;
   const e=ENJEUX[o.k[0]];
   if(!e)return null;
-  const anses=(typeof ANSES_INT!=="undefined")&&o.k.some(k=>ANSES_INT.indexOf(k)>=0);
-  return {enj:e.enj||[],txt:e.txt||"",anses:anses};
+  const ai=k=>(typeof ANSES_INT!=="undefined")&&ANSES_INT.indexOf(k)>=0;
+  if(e.het){
+    /* Fiche de regroupement : ses substances n'ont pas le même statut. Les
+       étiquettes de la fiche entière s'appliquaient à chacune, si bien qu'un
+       produit au curcuma affichait « Retiré du marché ». On n'affiche que les
+       étiquettes des codes repérés ; sans code précis, aucune étiquette. */
+    const tr=o.trouves||[],enj=[],parCode=[];
+    for(const c of tr){const ec=enjeuxPourCode(c,o);parCode.push([c,ec]);for(const x of ec)if(enj.indexOf(x)<0)enj.push(x)}
+    return {enj:enj,txt:e.txt||"",anses:tr.some(ai),het:true,trouves:tr,parCode:parCode};
+  }
+  return {enj:e.enj||[],txt:e.txt||"",anses:o.k.some(ai)};
+}
+/* Ce qu'on écrit sous le nom d'une substance quand ses étiquettes manquent. */
+const HET_SANS="Statut selon la substance : voir la fiche";
+function etiquettesLigne(ej){
+  if(!ej)return "";
+  /* Plusieurs codes d'une même fiche de groupe : chaque étiquette reste
+     accolée à son code, sinon « Dose dépassée » et « Dose non dépassée »
+     se liraient côte à côte sans qu'on sache lequel vaut pour quoi. */
+  if(ej.het&&ej.parCode&&ej.parCode.length>1)
+    return ej.parCode.map(([c,ec])=>esc(c.toUpperCase())+" : "+(ec.length?ec.map(esc).join(", "):"aucune étiquette")).join(" &middot; ");
+  if(ej.enj.length)return ej.enj.map(esc).join(" &middot; ");
+  return ej.het?esc(HET_SANS):"";
+}
+function noteGroupe(ej){
+  if(!ej||!ej.het)return "";
+  return ej.trouves.length
+    ?"Fiche de groupe : le texte couvre toutes ses substances, qui n'ont pas le même statut. Les étiquettes ne portent que sur "+ej.trouves.map(c=>c.toUpperCase()).join(", ")+", repéré"+(ej.trouves.length>1?"s":"")+" dans ce produit."
+    :"Fiche de groupe : ses substances n'ont pas le même statut. Celle-ci a été repérée par son nom, sans code précis : aucune étiquette ne lui est attribuée. Le texte de la fiche, en vue complète, dit le statut de chacune.";
 }
 /* Étiquettes pour un code précis. Une fiche de regroupement hétérogène (het)
    ne transmet jamais ses étiquettes à ses codes : seule une entrée ENJ_CODE le fait. */
@@ -131,7 +161,9 @@ function blocEnjeu(o){
   const e=enjeuxDe(o);
   if(!e)return "";
   let h='<h4>Ce qui est en jeu</h4>';
-  if(e.enj.length)h+='<p class="enjl">'+e.enj.map(x=>'<span class="enjt">'+esc(x)+'</span>').join("")+'</p>';
+  if(e.het)h+='<p class="muted">'+esc(noteGroupe(e))+"</p>";
+  if(e.het&&e.parCode&&e.parCode.length>1)h+='<p class="enjl">'+etiquettesLigne(e)+'</p>';
+  else if(e.enj.length)h+='<p class="enjl">'+e.enj.map(x=>'<span class="enjt">'+esc(x)+'</span>').join("")+'</p>';
   if(e.txt)h+="<p>"+esc(e.txt)+"</p>";
   if(e.anses)h+='<p class="ans">'+esc(ANSES_TXT)+"</p>";
   const defs=e.enj.filter(x=>typeof ENJ_VOC!=="undefined"&&ENJ_VOC[x])
@@ -144,7 +176,8 @@ function fiche(o,i){
   const n=NIV[o.niv];
   const ej=enjeuxDe(o);
   const role=(typeof ROLES!=="undefined"&&o.k&&ROLES[o.k[0]])?ROLES[o.k[0]]:"";
-  const lgn=(ej&&ej.enj.length)?'<span class="fe">En jeu : '+ej.enj.map(esc).join(" &middot; ")+"</span>":"";
+  const et=etiquettesLigne(ej);
+  const lgn=et?'<span class="fe">'+((ej.enj.length&&!(ej.parCode&&ej.parCode.length>1))?"En jeu : ":"")+et+"</span>":"";
   return `<article class="f f${o.niv}">
   <button class="fh" aria-expanded="false" data-i="${i}">
     <span class="pa pa-${n.c}" aria-hidden="true"></span>

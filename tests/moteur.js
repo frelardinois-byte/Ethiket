@@ -11,7 +11,7 @@ const src = fs.readFileSync("public/data.js", "utf8") + "\n"
   + appSrc.match(/function estBoisson\(p\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function dedupAddTags\(rawTags\)\{[\s\S]*?\n\}/)[0] + "\n"
   + appSrc.match(/function resumePhraseEnjeu\(txt\)\{[\s\S]*?\n\}/)[0]
-  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode})";
+  + "\n;({analyse, analyseListe, splitIngTop, qteGrammes, estBoisson, dedupAddTags, resumePhraseEnjeu, pied_fiche, dateAncienne, fiche, enjeuxPourCode, enjeuxDe, etiquettesLigne})";
 
 const g = vm.runInNewContext(src, {});
 let ko = 0;
@@ -127,6 +127,29 @@ check("carraghénanes : un seul code", e407.length === 1, "obtenu " + JSON.strin
 check("pas de profil sur deux substances", car.mel.length === 0, car.mel.length + " profil(s)");
 const decl = g.analyse("E407, E412, E415, E440");
 check("profil conservé sur codes déclarés", decl.mel.length > 0, "aucun profil");
+
+/* --- Une fiche de groupe ne prête pas ses étiquettes à chaque substance ----
+   La fiche « Autres colorants » réunit des substances aux statuts opposés.
+   Ses étiquettes s'appliquaient en bloc : un produit au curcuma affichait
+   « Retiré du marché » et « Dose dépassée », qui ne concernent que d'autres
+   colorants. Seules les étiquettes des codes réellement présents s'affichent. */
+const enjDe = (txt) => { const r = g.analyse(txt); return r.add.map(a => g.enjeuxDe(a)); };
+const cur = enjDe("Sucre, colorant : curcumine")[0];
+check("curcumine : pas « Retiré du marché »", !cur.enj.includes("Retiré du marché"), cur.enj.join(", "));
+check("curcumine : pas « Dose dépassée »", !cur.enj.includes("Dose dépassée"), cur.enj.join(", "));
+const tio = enjDe("Sucre, colorant : E171")[0];
+check("E171 : « Retiré du marché »", tio.enj.includes("Retiré du marché"), tio.enj.join(", "));
+check("E171 : pas « Attention… enfant »", !tio.enj.some(x => /enfant/.test(x)), tio.enj.join(", "));
+const azo = enjDe("Sucre, E129")[0];
+check("E129 : mention enfant, pas retrait", azo.enj.some(x => /enfant/.test(x)) && !azo.enj.includes("Retiré du marché"), azo.enj.join(", "));
+const car150 = enjDe("Eau, E150a")[0];
+check("E150a : pas « Dose dépassée »", !car150.enj.includes("Dose dépassée"), car150.enj.join(", "));
+const e133 = enjDe("Sucre, E133")[0];
+check("E133 : ANSES non hérité d'un autre code", e133.anses === false, "anses=" + e133.anses);
+const mix = g.etiquettesLigne(enjDe("Bonbon : E129, E133")[0]);
+check("plusieurs codes : étiquette accolée au code", /E129 : [^·]*enfant/.test(mix) && /E133 : Dose dépassée/.test(mix), mix);
+const nitr = enjDe("Porc, sel, nitrite de sodium")[0];
+check("fiche simple inchangée (nitrites)", nitr.enj.length > 0, "aucune étiquette");
 
 console.log(ko ? ("\n" + ko + " echec(s)") : "\nTous les cas passent.");
 if (ko) process.exit(1);

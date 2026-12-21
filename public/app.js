@@ -390,7 +390,7 @@ function listeAdditifs(p,r){
   }
   TRANS_ITEMS=extras;
   extras.forEach((o,i)=>{
-    const ej=enjeuxDe(o),tagsE=(ej&&ej.enj.length)?ej.enj.map(esc).join(" &middot; "):"";
+    const ej=enjeuxDe(o),tagsE=etiquettesLigne(ej);
     const dot='<span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>';
     btns.push('<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
       +'<span class="adc">'+dot+esc(o.nom)+'</span>'
@@ -437,7 +437,12 @@ function panneauAdditif(code){
   if(a.quoi)h+="<h4>Ce que c'est</h4><p>"+esc(a.quoi)+"</p>";
   h+="<h4>Ce qui est en jeu</h4>";
   if(et.length)h+='<p class="enjl">'+et.map(x=>'<span class="enjt">'+esc(x)+"</span>").join("")+"</p>";
-  if(ejTxt)h+='<p class="rapideonly">'+esc(resumePhraseEnjeu(ejTxt))+(anses?" (Additif d'intérêt ANSES.)":"")+"</p>"
+  if(ej&&ej.het){
+    /* Fiche de groupe : sa première phrase parle d'autres substances. */
+    h+='<p class="muted">'+esc(noteGroupe({het:true,trouves:[c]}))+"</p>";
+    if(anses)h+='<p class="rapideonly">(Additif d\'intérêt ANSES.)</p>';
+    if(ejTxt)h+='<p class="completonly">'+esc(ejTxt)+"</p>";
+  }else if(ejTxt)h+='<p class="rapideonly">'+esc(resumePhraseEnjeu(ejTxt))+(anses?" (Additif d'intérêt ANSES.)":"")+"</p>"
     +'<p class="completonly">'+esc(ejTxt)+"</p>";
   let deep="";
   if(role)deep+="<h4>À quoi cela sert au fabricant</h4><p>"+esc(role)+"</p>";
@@ -463,9 +468,14 @@ function panneauItem(o){
   if(o.quoi)h+="<h4>Ce que c'est</h4><p>"+esc(o.quoi)+"</p>";
   if(ej){
     h+="<h4>Ce qui est en jeu</h4>";
-    if(ej.enj.length)h+='<p class="enjl">'+ej.enj.map(x=>'<span class="enjt">'+esc(x)+"</span>").join("")+"</p>";
-    if(ej.txt)h+='<p class="rapideonly">'+esc(resumePhraseEnjeu(ej.txt))+(ej.anses?" (Additif d'intérêt ANSES.)":"")+"</p>"
-      +'<p class="completonly">'+esc(ej.txt)+"</p>";
+    if(ej.het)h+='<p class="muted">'+esc(noteGroupe(ej))+"</p>";
+    if(ej.het&&ej.parCode&&ej.parCode.length>1)h+='<p class="enjl">'+etiquettesLigne(ej)+"</p>";
+    else if(ej.enj.length)h+='<p class="enjl">'+ej.enj.map(x=>'<span class="enjt">'+esc(x)+"</span>").join("")+"</p>";
+    /* Une fiche de groupe n'a pas de résumé en une phrase : sa première phrase
+       parle d'autres substances que celle du produit. */
+    if(ej.txt&&!ej.het)h+='<p class="rapideonly">'+esc(resumePhraseEnjeu(ej.txt))+(ej.anses?" (Additif d'intérêt ANSES.)":"")+"</p>";
+    else if(ej.het&&ej.anses)h+='<p class="rapideonly">(Additif d\'intérêt ANSES.)</p>';
+    if(ej.txt)h+='<p class="completonly">'+esc(ej.txt)+"</p>";
   }
   let deep="";
   if(role)deep+="<h4>À quoi cela sert au fabricant</h4><p>"+esc(role)+"</p>";
@@ -1588,7 +1598,7 @@ function bandeau(tous,n,nova){
              :'';
   const dis=(nv&&nv!==4&&n)?'<p class="disc">Les deux lectures divergent : la base range ce produit en groupe '+nv+", et Ethiket y repère pourtant "+n+" marqueur"+(n>1?"s":"")+" d'ultra-transformation. Nous affichons les deux plutôt que de trancher. La liste d'ingrédients peut avoir changé depuis le classement, ou le classement peut être incomplet.</p>":"";
   const pills=tous.map((o,i)=>{
-    const ej=enjeuxDe(o),tags=(ej&&ej.enj.length)?ej.enj.map(esc).join(" &middot; "):"";
+    const ej=enjeuxDe(o),tags=etiquettesLigne(ej);
     const dot='<span class="pa pa-n'+o.niv+'" aria-hidden="true"></span>';
     return '<button type="button" class="adx adx2" data-mk="'+i+'" aria-expanded="false">'
       +'<span class="adc">'+dot+esc(o.nom)+'</span>'

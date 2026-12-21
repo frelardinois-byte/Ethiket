@@ -16,6 +16,21 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Une fiche de groupe prêtait ses étiquettes à chacune de ses substances.**
+Quatre fiches réunissent des substances aux statuts différents : « Autres
+colorants », « Caramels colorants », « Autres additifs des boissons » et
+« Polyols ». Quand l'additif était repéré dans la liste d'ingrédients, toutes
+les étiquettes de la fiche s'affichaient sous son nom. Un produit au curcuma
+portait ainsi « Retiré du marché » et « Dose dépassée », qui concernent le
+dioxyde de titane E171 et d'autres colorants ; un caramel ordinaire E150a
+portait « Dose dépassée », qui ne vaut que pour E150c. Le drapeau « additif
+d'intérêt ANSES » était hérité de la même façon. Seules s'affichent désormais
+les étiquettes des codes réellement repérés dans le produit, chacune accolée à
+son code ; une substance repérée par son seul nom n'en reçoit aucune, et
+l'application le dit. En vue rapide, ces fiches ne sont plus résumées par leur
+première phrase, qui parlait d'autres substances. *Origine : relecture
+interne, vérifiée dans le code.*
+
 **Les poudres étaient jugées comme des liquides.** Les préparations pour
 boisson, poudres solubles, sirops et concentrés recevaient les seuils
 nutritionnels des boissons, deux fois plus bas, sous la mention « valeurs
