@@ -16,6 +16,13 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Néotame (E961) : dose de 2007 remplacée par celle de la réévaluation de
+2025.** La fiche donnait la dose admissible de 2 mg/kg fixée en 2007. L'EFSA
+l'a portée à 10 mg/kg le 4 juillet 2025, sans dépassement dans aucun groupe ni
+aucun scénario. L'étiquette « Dose non dépassée » était juste ; la dose et la
+date ne l'étaient plus. *Origine : grand contrôle des doses, vérifié sur l'avis
+(EFSA Journal 23(7):e9480), résumé lu en texte intégral.*
+
 **Sucralose (E955) : la fiche ignorait la réévaluation de l'EFSA de 2026.**
 Elle affichait « Non tranché » et disait qu'aucune conclusion de l'EFSA
 postérieure à 2009 n'existait. L'EFSA a publié sa réévaluation le 17 février

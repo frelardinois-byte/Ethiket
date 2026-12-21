@@ -127,7 +127,7 @@ const ENJEUX={
 
 "e954":{enj:["Dose non dépassée","Diabète et cœur"],txt:"Dans sa réévaluation complète publiée le 15 novembre 2024, l'EFSA a relevé la dose journalière admissible des saccharines (E954) de 5 à 9 mg par kilo de poids corporel par jour et conclu que l'exposition estimée reste en dessous de cette dose dans tous les groupes de population (EFSA, 15 novembre 2024, EFSA Journal 2024;22(11):e9044). Par ailleurs, l'OMS recommande de ne pas utiliser d'édulcorants non sucrés pour contrôler son poids (OMS, 15 mai 2023)."},
 
-"e961":{enj:["Dose non dépassée","Diabète et cœur"],txt:"L'EFSA a établi une dose journalière admissible de 2 mg par kilo de poids corporel par jour pour le néotame (E961), en concluant à l'absence de dépassement aux usages autorisés (EFSA, 2007). Par ailleurs, l'OMS recommande de ne pas utiliser d'édulcorants non sucrés pour contrôler son poids (OMS, 15 mai 2023)."}
+"e961":{enj:["Dose non dépassée","Diabète et cœur"],txt:"Dans sa réévaluation publiée le 4 juillet 2025, l'EFSA a relevé la dose journalière admissible du néotame de 2 à 10 mg par kilo de poids corporel par jour, et conclu que l'exposition estimée ne la dépasse dans aucun groupe de population, quel que soit le scénario, ni aucune préoccupation de sécurité aux usages autorisés (EFSA, 4 juillet 2025, EFSA Journal 2025;23(7):e9480). Par ailleurs, l'OMS recommande de ne pas utiliser d'édulcorants non sucrés pour contrôler son poids (OMS, 15 mai 2023)."}
 };
 
 /* Second axe au niveau du code, pour les fiches qui regroupent des substances
