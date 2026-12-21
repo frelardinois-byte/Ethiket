@@ -86,7 +86,7 @@ Aucune entrée n'est affichée si l'une manque :
 1. **qui** porte l'accusation, nommément ;
 2. **quand** : la date du fait ;
 3. **quoi** : le fait, en une phrase sans adjectif ;
-4. **où en est-on** : le statut exact, dans un vocabulaire fixe — plainte déposée, enquête ouverte, mise en examen, renvoi en jugement, mesure d'autorité administrative, décision d'autorité, transaction sans reconnaissance de culpabilité, condamnation de première instance, condamnation définitive, action rejetée ;
+4. **où en est-on** : le statut exact, dans un vocabulaire fixe — plainte déposée, enquête ouverte, mise en examen, renvoi en jugement, mesure d'autorité administrative, décision d'autorité, décision d'autorité avec faits reconnus par l'entreprise, transaction sans reconnaissance de culpabilité, condamnation de première instance, condamnation définitive, action rejetée ;
 5. **la réponse de l'entreprise**, ou la mention qu'elle n'a pas répondu publiquement, et seulement si c'est vrai ;
 6. **le lien vers la source primaire**.
 

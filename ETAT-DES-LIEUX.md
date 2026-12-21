@@ -84,6 +84,11 @@ requises. `dateAncienne()` signale les vérifications de plus d'un an. Chaque
 dossier porte son lien de signalement. Cinq dossiers sur huit citent
 désormais une source primaire.
 
+**Outillage.** `pages.yml` lance les quatre suites avant toute publication,
+et sur chaque proposition de modification : une entrée de dossier incomplète
+ne peut plus partir en production. `CORRECTIONS.md` tient l'engagement de
+l'article 7 de la charte.
+
 **Lecture.** Une ligne « Preuve (≠ gravité) » s'affiche en vue rapide, et le
 décompte des niveaux est réservé à la vue complète. Les deux tuiles « 4 » qui
 invitaient à lire un cumul ont disparu du nouveau bloc. Les quatre
@@ -94,23 +99,7 @@ chiffres.
 
 ## 4. Ouvert
 
-### 4.1 L'intégration continue ne lance pas les tests
-
-`package.json` définit `npm test`, qui enchaîne les quatre suites, dont
-`tests/charte.js` et son contrôle des mentions obligatoires. Mais
-`.github/workflows/pages.yml` ne contient **aucune étape `run:`** : il publie
-sans rien vérifier. Le garde-fou le plus important du projet est construit et
-débranché. Une entrée de dossier incomplète, un rattachement erroné ou une
-régression de `esc()` partiraient en production sans que rien ne s'y oppose.
-C'est le correctif au meilleur rapport : quelques lignes dans le workflow.
-
-### 4.2 Le registre des corrections n'existe pas
-
-La charte §7 promet que les corrections sont consignées publiquement. Il n'y
-a ni `CORRECTIONS.md`, ni page, ni section. C'est le seul engagement dont
-l'absence se voit de l'extérieur, et le moins cher à tenir.
-
-### 4.3 Trois dossiers citent encore la presse
+### 4.1 Trois dossiers citent encore la presse
 
 La charte §4.4-6 exige le lien vers la source primaire, sans réserve, et
 §2 ne range l'enquête de presse qu'au niveau le plus bas. Trois dossiers sur
@@ -118,7 +107,7 @@ huit s'appuient sur une dépêche — dont celui qui rapporte une mise en examen
 Rapporter une qualification pénale d'après un article, c'est la reprendre à
 son compte sans avoir lu l'acte.
 
-### 4.4 Le risque absolu est absent de toute l'application
+### 4.2 Le risque absolu est absent de toute l'application
 
 Aucune occurrence de « risque absolu », aucun taux de base, aucun effectif
 rapporté à une population. Tout l'axe santé est en risques relatifs : +58 %,
@@ -127,7 +116,7 @@ plusieurs fiches à la suite construit un risque cumulé que rien ne soutient.
 Il faudrait une limite permanente de plus et une phrase de mise à l'échelle
 sur chaque fiche portant un pourcentage élevé.
 
-### 4.5 Le compteur met la vitamine C au rang des nitrites
+### 4.3 Le compteur met la vitamine C au rang des nitrites
 
 Vérifié : une confiture « fraises, sucre, pectine, acide citrique, acide
 ascorbique » affiche **trois marqueurs**, tous de niveau 3 — pectines, acide
@@ -138,7 +127,7 @@ association en alerte ». L'architecture fait exactement ce que ce texte
 dénonce. À l'inverse, le dioxyde de titane E171, dont l'autorisation a été
 retirée, reste dans la fiche fourre-tout « Autres colorants ».
 
-### 4.6 Quatre fiches à reprendre sur le fond
+### 4.4 Quatre fiches à reprendre sur le fond
 
 - **Glutamates E621** : la fiche parle d'une « dose sans effet observé »
   dépassée, là où l'EFSA parle de doses *associées à des effets indésirables*
@@ -160,7 +149,7 @@ retirée, reste dans la fiche fourre-tout « Autres colorants ».
   Le critère « plusieurs pathologies » est faible : dans une même cohorte,
   multiplier les issues multiplie surtout les tests.
 
-### 4.7 Langue et lisibilité
+### 4.5 Langue et lisibilité
 
 - **EFSA** n'est développé que dans un seul fichier, alors que le sigle est le
   plus employé de l'application. Même constat pour JECFA, Oqali et CIRC.

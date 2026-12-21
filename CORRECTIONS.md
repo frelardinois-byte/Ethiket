@@ -1,0 +1,110 @@
+# Registre des corrections
+
+La charte, à l'article 7, engage l'application à consigner publiquement ses
+corrections : « Une correction rapide vaut mieux qu'une défense. » Ce fichier
+tient cet engagement.
+
+Y figure toute correction qui change ce que l'application **affirme** — un
+fait, un chiffre, une attribution, un niveau de preuve, un rattachement
+d'entreprise. Les changements de forme, de style ou d'outillage n'y figurent
+pas : l'historique du dépôt les porte déjà.
+
+Chaque entrée dit ce qui était affiché, ce qui est affiché maintenant, et
+d'où vient la correction.
+
+---
+
+## 21 décembre 2026
+
+**Les poudres étaient jugées comme des liquides.** Les préparations pour
+boisson, poudres solubles, sirops et concentrés recevaient les seuils
+nutritionnels des boissons, deux fois plus bas, sous la mention « valeurs
+pour 100 ml » apposée sur des valeurs données pour 100 g de produit sec.
+Ils reçoivent désormais les seuils des solides et la bonne unité.
+*Origine : relecture interne.*
+
+**Un centimètre cube valait dix millilitres.** Le facteur de conversion de
+`cc` était de 10 au lieu de 1, ce qui divisait par dix le prix affiché aux
+100 g des produits exprimés en cc. *Origine : audit du dépôt.*
+
+**Les carraghénanes comptaient pour deux additifs.** Un ingrédient reconnu
+par son nom injectait tous les codes E de sa fiche : « carraghénanes »
+engendrait E407 et E407a, deux additifs distincts dont un seul peut être
+présent. Ce total gonflé déclenchait un « profil texturants » sur deux
+substances nommées seulement, donc sur un additif inventé. Un nom ne vaut
+plus qu'un code. *Origine : relecture interne.*
+
+## 20 décembre 2026
+
+**Le prix des multipacks était multiplié par le nombre d'unités.** « 6 × 33 cl »
+était lu 330 g au lieu de 1980 : un pack de six bouteilles payé 4,50 €
+s'affichait à 1,36 € pour 100 g au lieu de 0,23 €, dans un bloc intitulé
+« ce que ça coûte vraiment ». *Origine : relecture externe.*
+
+**« Vitamine E 300 » était lu comme l'additif E300**, et « vitamine E 100 % »
+comme la curcumine E100. L'application affichait une fiche d'additif absent
+du produit, dans le mode de saisie manuelle des ingrédients — c'est-à-dire
+là où quelqu'un recopie une étiquette. *Origine : relecture externe.*
+
+## 16 au 19 décembre 2026
+
+**Une conclusion d'agence était affichée à l'envers.** Les sorbates E200 et
+E202 portaient « Dose dépassée » et une dose journalière de 3 mg/kg datée de
+2015. L'EFSA a relevé cette dose à 11 mg/kg le 1er mars 2019, après réception
+de nouvelles données, et conclu que les usages autorisés ne la font pas
+dépasser ; la Commission en a tiré les conséquences réglementaires en 2020.
+*Origine : relecture externe, vérifiée sur l'avis.*
+
+**Six additifs rangés dans la mauvaise case.** E412, E414, E440, E460 à E466
+et E471 figuraient en « Non tranché », étiquette qui signifie, dans les mots
+de l'application elle-même, qu'aucune dose n'a pu être fixée faute de données
+et qu'il ne faut pas y lire un signe de sécurité. L'EFSA a conclu pour chacun
+qu'une dose chiffrée était **inutile** et qu'aucune préoccupation n'était
+retenue : c'est la conclusion opposée. *Origine : relecture externe, vérifiée
+avis par avis.*
+
+**Deux propos attribués à l'EFSA qu'elle n'a pas tenus.** « L'EFSA les classe
+parmi les additifs à risque élevé de surexposition », sur les phosphates et
+les glutamates, traduisait un champ calculé par Open Food Facts. L'EFSA ne
+publie aucun classement de ce type, et la charte l'interdit nommément.
+*Origine : relecture externe.*
+
+**Deux niveaux de preuve faux.** Les acides gras trans restaient en
+« convergent » alors que leur fiche décrivait mot pour mot la définition du
+niveau « établi » — demande d'élimination par l'OMS, mécanisme identifié,
+interdictions nationales. Le polysorbate 80 était en « convergent » alors que
+sa fiche reconnaît n'avoir aucune donnée humaine en population.
+*Origine : relecture externe.*
+
+**Des condamnations attribuées à des entreprises étrangères aux faits.** Le
+rattachement d'une marque à un groupe se faisait par recherche de
+sous-chaîne : « Prince de Bretagne » recevait l'amende de 337,5 millions
+d'euros de Mondelez, « Kinder » était rattaché à Mars via « kind ». La
+correspondance porte désormais sur la marque entière, et un test de
+non-régression la couvre. *Origine : relecture externe.*
+
+**Le groupe NOVA 4 était écrit en dur.** Un pain au levain classé NOVA 1 par
+Open Food Facts s'affichait en NOVA 4 parce que sa liste contenait le mot
+« arôme ». Le groupe réel est affiché, attribué à Open Food Facts, et quand
+les deux lectures divergent l'application le dit au lieu d'aligner l'une sur
+l'autre. *Origine : relecture externe.*
+
+**Un chiffre sans auteur.** Le bloc sur l'origine israélienne avançait une
+proportion d'exportations agricoles issues des territoires occupés sans
+nommer l'auteur ni l'éditeur de l'étude, ce que la charte interdit. La phrase
+a été retirée et la question versée aux incertitudes. *Origine : relecture
+externe.*
+
+**Deux financements indéclarables.** Deux fiches portaient « financement
+public » pour des études dont elles admettent par ailleurs n'avoir pas lu
+l'article. *Origine : relecture externe.*
+
+**Le mot « crime »**, que la charte s'interdit à l'article 6, était employé
+à l'article 4 et affiché comme étiquette de domaine — y compris sur une mise
+en examen, qui est une présomption, et sur une mesure administrative levée
+deux mois plus tard. *Origine : relecture externe.*
+
+**Exécution de code arbitraire depuis la base.** La fonction d'échappement
+n'échappait pas les guillemets, ce qui permettait d'exécuter du JavaScript
+depuis une fiche d'Open Food Facts, base publiquement modifiable. Corrigé et
+couvert par un test. *Origine : relecture externe.*
