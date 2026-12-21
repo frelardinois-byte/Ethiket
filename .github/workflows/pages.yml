@@ -1,7 +1,14 @@
 name: Déployer Ethiket sur GitHub Pages
 
+# Les tests tournent avant toute publication, et sur chaque proposition de
+# modification. Sans cette barrière, tests/charte.js vérifie bien que chaque
+# dossier porte ses mentions obligatoires, mais rien n'empêche une entrée
+# incomplète d'être publiée : le garde-fou existe sans rien garder.
+
 on:
   push:
+    branches: ["main"]
+  pull_request:
     branches: ["main"]
   workflow_dispatch:
 
@@ -15,7 +22,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    name: Vérifications
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Les quatre suites n'utilisent que des modules internes à Node :
+      # aucune installation de dépendances n'est nécessaire.
+      - name: Marques et rattachements
+        run: node tests/marques.js
+      - name: Sécurité
+        run: node tests/securite.js
+      - name: Moteur et calculs
+        run: node tests/moteur.js
+      - name: Charte
+        run: node tests/charte.js
+
   deploy:
+    name: Publier
+    needs: tests
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
