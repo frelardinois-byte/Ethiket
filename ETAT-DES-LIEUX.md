@@ -159,7 +159,7 @@ jusqu'au prochain scan.
   (prostate, diabète) qui viennent d'une seule cohorte et ne sont établies par
   personne. Il manque, pour le groupe 1 du CIRC, la clé de lecture déjà
   parfaitement écrite pour l'aspartame.
-- **Barème incohérent** : l'aspartame est en niveau 2, les sorbates en
+- ~~**Barème incohérent**~~ *(règle tranchée et appliquée le 21 décembre, voir CORRECTIONS.md ; carraghénanes en attente)* : l'aspartame est en niveau 2, les sorbates en
   niveau 3, pour la même situation — trois pathologies dans une seule cohorte.
   Le critère « plusieurs pathologies » est faible : dans une même cohorte,
   multiplier les issues multiplie surtout les tests.

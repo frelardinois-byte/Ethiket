@@ -16,6 +16,21 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Six niveaux de preuve abaissés de « convergent » à « signal à confirmer ».**
+La charte comptait « plusieurs pathologies » comme une convergence. Or des
+pathologies trouvées dans une même cohorte partagent les mêmes biais, et
+multiplier les issues étudiées multiplie les associations dues au hasard. La
+règle exige désormais deux populations indépendantes, ou une cohorte appuyée
+par un autre type de preuve chez l'humain. Passent au niveau 3 : nitrates
+ajoutés (E251, E252 : deux publications, la même cohorte NutriNet-Santé, y
+compris celle de 2026 dans le BMJ), aspartame et acésulfame-K (trois
+pathologies, une cohorte), benzoates (un seul essai, sur un mélange, de portée
+limitée selon l'EFSA ; un dépassement de dose n'est pas une preuve d'effet),
+et les deux mélanges « boisson industrielle » et « texturants » (une cohorte).
+Aucun texte d'association n'est retiré : seul le niveau change, avec sa
+justification. *Origine : décision du 21 décembre 2026 (cahier des charges,
+§ 6.1) ; cohorte de l'étude de 2026 vérifiée sur sa publication.*
+
 **Nitrites (E249, E250) : le badge « Établi » couvrait des associations qui
 ne le sont pas.** Sous ce badge, la fiche n'énumérait que la prostate (+58 %)
 et le diabète (environ +50 %), deux résultats d'une seule cohorte
