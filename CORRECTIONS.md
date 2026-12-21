@@ -16,6 +16,16 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Glycosides de stéviol (E960) : un dépassement mal situé et une source
+vague.** La fiche citait « EFSA, 2010 et révisions » et disait la dose
+dépassée chez les tout-petits et les enfants forts consommateurs. L'estimation
+la plus récente (EFSA, novembre 2024) ne montre un dépassement que chez les
+tout-petits (95e percentile, 4,8 mg/kg pour une dose de 4), dans un seul
+pays, avec un scénario aux teneurs maximales que l'EFSA juge surestimé. La
+fiche le dit, ainsi que le refus de 2024 de relever la dose. *Origine : grand
+contrôle des doses, vérifié sur l'avis (EFSA Journal 22(11):e9045), texte
+intégral.*
+
 **Néotame (E961) : dose de 2007 remplacée par celle de la réévaluation de
 2025.** La fiche donnait la dose admissible de 2 mg/kg fixée en 2007. L'EFSA
 l'a portée à 10 mg/kg le 4 juillet 2025, sans dépassement dans aucun groupe ni
