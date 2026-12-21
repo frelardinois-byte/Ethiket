@@ -16,6 +16,17 @@ d'où vient la correction.
 
 ## 21 décembre 2026
 
+**Sucralose (E955) : la fiche ignorait la réévaluation de l'EFSA de 2026.**
+Elle affichait « Non tranché » et disait qu'aucune conclusion de l'EFSA
+postérieure à 2009 n'existait. L'EFSA a publié sa réévaluation le 17 février
+2026 : dose admissible de 15 mg/kg maintenue, exposition jamais au-dessus pour
+les usages autorisés, pas de préoccupation de sécurité. La charte veut que les
+bonnes nouvelles s'affichent comme les mauvaises : la fiche porte désormais
+« Dose non dépassée », avec la réserve de l'EFSA sur un usage proposé en
+pâtisserie (composés chlorés à la cuisson). La recommandation de l'OMS sur les
+édulcorants reste affichée. *Origine : piste fournie par Frédéric, vérifiée
+sur l'avis de l'EFSA (EFSA Journal 24(2):e9854, PMID 41710869).*
+
 **Glutamates : l'« étude britannique » identifiée et vérifiée.** La fiche
 citait sans référence une étude britannique associant les exhausteurs à la
 mortalité « à la limite de la signification ». C'est Krost et al.,
